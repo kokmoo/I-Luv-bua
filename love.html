@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3 Years">
+<style>:root{color-scheme:dark}html,body{margin:0;background:#05070c}[hidden]{display:none!important}</style>
+<title>3 Years of Roses</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Prompt:wght@300;400;500&display=swap">
+<style>
+/* Layout: one phone-shaped column. Letter-drawn bouquet on top, the code that "writes" it below, a note at the end. Single dark look on purpose. */
+:root {
+  --bg: #05070c;
+  --panel: #0a0f19;
+  --line: #161e30;
+  --ink: #e4e9f4;
+  --mute: #6f7b96;
+  --rose: #e8506a;
+  --leaf: #55ad66;
+  --gold: #e8c46f;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --thai: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--thai);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chip { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--mute); }
+.count { font-size: 13px; color: var(--gold); }
+.stage { background: radial-gradient(120% 80% at 50% 38%, #0b1020 0%, var(--bg) 70%); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; position: relative; }
+#cv { display: block; width: 100%; aspect-ratio: 100 / 115; max-width: 100%; }
+.timer { position: absolute; top: 10px; right: 12px; font-family: var(--mono); font-size: 11px; color: #ff6b6b; }
+.timer::before { content: "\25CF"; margin-right: 6px; font-size: 9px; vertical-align: 1px; }
+.stats { font-family: var(--mono); font-size: 11px; line-height: 1.55; color: #8b97b3; padding: 10px 12px 12px; border-top: 1px solid var(--line); min-height: 64px; }
+.stats b { color: var(--ink); font-weight: 500; }
+.code { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.code-head { display: flex; justify-content: space-between; padding: 8px 12px; font-family: var(--mono); font-size: 11px; color: #9aa6c2; border-bottom: 1px solid var(--line); }
+.code-head span:last-child { color: #7ee0a0; }
+.code-head span:last-child::before { content: "\25CF "; font-size: 9px; color: #f2c14e; }
+#code { font-family: var(--mono); font-size: 10.5px; line-height: 18px; height: 270px; overflow: hidden; padding: 6px 0; }
+.ln { display: flex; white-space: pre; height: 18px; }
+.ln.cur { background: #101a2e; }
+.ln > em { flex: 0 0 34px; text-align: right; padding-right: 12px; font-style: normal; color: #36425c; }
+.ln > span { min-width: 0; overflow: hidden; color: #cdd5e6; }
+.ln i { font-style: normal; }
+.ln i.c { color: #55637f; font-style: italic; }
+.ln i.k { color: #ff7ab0; }
+.ln i.s { color: #8fdc8f; }
+.ln i.n { color: #f6a65c; }
+.ln i.f { color: #7cb8ff; }
+.caret { display: inline-block; width: 6px; height: 12px; vertical-align: -2px; background: #9fc2ff; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.note { border: 1px solid var(--line); border-radius: 6px; padding: 22px 20px 24px; background: linear-gradient(180deg, #0c1120, var(--panel)); opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease, transform 1.2s ease; }
+.note.show { opacity: 1; transform: none; }
+.note h1 { margin: 0 0 2px; font-weight: 500; font-size: 24px; color: var(--ink); text-wrap: balance; }
+.note .date { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--rose); margin: 0 0 14px; }
+.note p { margin: 0 0 10px; color: #c3cce0; font-weight: 300; text-wrap: pretty; }
+.note .since { font-family: var(--mono); font-size: 11px; color: var(--mute); margin: 14px 0 0; }
+button { font-family: var(--thai); font-size: 14px; color: var(--ink); background: transparent; border: 1px solid #26314a; border-radius: 4px; padding: 10px 16px; cursor: pointer; align-self: center; }
+button:hover { border-color: var(--rose); color: #fff; }
+button:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+.lock { border: 1px solid var(--line); border-radius: 6px; padding: 22px 16px; text-align: center; background: linear-gradient(180deg, #0c1120, var(--panel)); }
+.lock-k { margin: 0 0 14px; color: var(--gold); font-weight: 400; }
+.lock-s { margin: 14px 0 0; color: var(--mute); font-size: 13px; font-weight: 300; }
+.cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; margin: 0 auto; }
+.cd div { border: 1px solid var(--line); border-radius: 4px; padding: 10px 0 8px; background: #080c15; }
+.cd b { display: block; font-family: var(--mono); font-weight: 500; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cd span { font-size: 11px; color: var(--mute); }
+.secret { display: flex; flex-direction: column; gap: 26px; }
+.secret h2 { margin: 0 0 14px; font-weight: 500; font-size: 19px; color: var(--ink); }
+.live { text-align: center; padding: 6px 0; }
+.live .k { margin: 0; font-size: 13px; color: var(--mute); font-weight: 300; }
+.live .big { margin: 4px 0; font-family: var(--mono); font-size: 20px; color: var(--rose); font-variant-numeric: tabular-nums; }
+.env { position: relative; width: 100%; padding: 30px 16px 22px; font-size: 15px; background: linear-gradient(180deg, #121a2e, #0c1220); border: 1px solid #2a3652; border-radius: 6px; color: var(--ink); overflow: hidden; }
+.env .flap { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(135deg, transparent 49%, #2a3652 50%) left / 50% 100% no-repeat, linear-gradient(225deg, transparent 49%, #2a3652 50%) right / 50% 100% no-repeat; opacity: .9; }
+.env:hover { border-color: var(--rose); }
+#letter { border: 1px solid var(--line); border-radius: 6px; padding: 22px 20px 24px; background: linear-gradient(180deg, #0c1120, var(--panel)); animation: rise .9s ease both; }
+#letter p { margin: 0 0 12px; color: #cdd5e8; font-weight: 300; text-wrap: pretty; }
+#letter p.to { color: var(--ink); font-weight: 500; font-size: 18px; }
+#letter p.from { margin: 16px 0 0; text-align: right; color: var(--rose); font-weight: 400; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tl { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 1px dashed #2a3652; display: flex; flex-direction: column; gap: 26px; }
+.tl li { position: relative; min-width: 0; }
+.tl li::before { content: ""; position: absolute; left: -24px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 3px var(--bg); }
+.tl .when { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--gold); margin: 0; }
+.tl h3 { margin: 2px 0 4px; font-size: 16px; font-weight: 500; }
+.tl p { margin: 0; font-size: 14px; color: #b7c1d8; font-weight: 300; text-wrap: pretty; }
+.pol { margin: 12px 0 0; background: #f2efe9; padding: 8px 8px 10px; width: min(78%, 270px); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); transform: rotate(-1.6deg); }
+.tl li:nth-child(even) .pol { transform: rotate(1.8deg); margin-left: auto; margin-right: 6%; }
+.pol img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: cover; object-position: top; background: #222; }
+.pol.strip { width: min(62%, 210px); padding: 6px; background: #0b0b0b; }
+.pol.strip img { max-height: none; object-fit: contain; }
+.pol figcaption { color: #3b3a38; font-size: 12px; text-align: center; margin-top: 7px; font-weight: 400; }
+.pol.strip figcaption { color: #d9c88f; }
+.prom { display: flex; flex-direction: column; gap: 10px; }
+.prom button { text-align: left; align-self: stretch; padding: 14px 16px; border-radius: 6px; background: var(--panel); border-color: var(--line); line-height: 1.5; }
+.prom button .n { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--mute); display: block; }
+.prom button.on { border-color: var(--rose); background: #14101a; }
+.prom button.on .n { color: var(--rose); }
+.song { align-self: center; color: var(--gold); text-decoration: none; border-bottom: 1px solid #5a4b25; padding: 2px 0; font-size: 14px; text-align: center; }
+.song:hover { color: #fff; }
+.hint { color: var(--mute); }
+#cv { cursor: pointer; }
+
+.snd { position: absolute; top: 8px; left: 10px; padding: 3px 8px; font-family: var(--mono); font-size: 10.5px; color: var(--mute); border-color: #1f2940; background: rgba(5, 7, 12, .6); }
+.tabs { display: flex; gap: 8px; }
+.tabs button { flex: 1; padding: 8px 10px; font-size: 13px; border-color: var(--line); color: var(--mute); background: var(--panel); }
+.tabs button.on { border-color: var(--rose); color: #fff; }
+.snd.mus { top: 36px; }
+.snd.on { color: var(--gold); border-color: #5a4b25; }
+.fw { align-self: center; }
+.tk { display: flex; margin: 12px 0 0; max-width: 300px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); transform: rotate(-1.2deg); }
+.tk-main { flex: 1; min-width: 0; background: #efe3c6; color: #2d2616; padding: 10px 12px; border-radius: 6px 0 0 6px; display: flex; flex-direction: column; gap: 1px; background-image: radial-gradient(circle at 0 50%, var(--bg) 6px, transparent 7px); }
+.tk-main b { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.tk-main span { font-size: 12px; }
+.tk-k { font-family: var(--mono); font-size: 10px !important; letter-spacing: .14em; color: #8a6d2a; }
+.tk-stub { width: 66px; background: #e4d3a8; color: #2d2616; border-radius: 0 6px 6px 0; border-left: 2px dashed #b79c5a; display: flex; flex-direction: column; align-items: center; justify-content: center; background-image: radial-gradient(circle at 100% 50%, var(--bg) 6px, transparent 7px); }
+.tk-stub span { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; }
+.tk-stub b { font-size: 26px; font-weight: 500; line-height: 1; }
+.rs { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.rt { margin: 0; min-height: 64px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--ink); text-wrap: balance; width: 100%; padding: 10px 12px; border: 1px dashed #2a3652; border-radius: 6px; }
+.rt.pop { animation: rise .6s ease both; color: #ffb3c0; }
+.rc { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.qn { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.qq { margin: 4px 0 12px; font-size: 17px; font-weight: 500; text-wrap: balance; }
+.qo { display: flex; flex-direction: column; gap: 8px; }
+.qo button { align-self: stretch; width: 100%; text-align: left; background: var(--panel); border-color: var(--line); }
+.qo button.good { border-color: #4fbf7a; background: #0f1f17; }
+.qo button.bad { border-color: #d9546b; background: #231017; }
+.qf { margin: 12px 0 8px; min-height: 22px; color: #cdd5e8; font-weight: 300; }
+.qr { margin: 0; font-family: var(--mono); font-size: 34px; color: var(--rose); text-align: center; }
+.qm { margin: 6px 0 14px; text-align: center; color: #cdd5e8; font-weight: 300; }
+#quiz { border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px; background: var(--panel); }
+#quiz > button { display: block; margin: 4px auto 0; }
+.scr { display: flex; flex-direction: column; gap: 12px; }
+.sc { position: relative; height: 92px; border-radius: 6px; overflow: hidden; border: 1px solid #5a4b25; background: #1a1409; }
+.sc .in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px 14px; gap: 2px; }
+.sc .in b { font-weight: 500; color: var(--gold); font-size: 16px; }
+.sc .in span { font-size: 12px; color: #c9bb93; font-weight: 300; }
+.sc canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .7s ease; }
+.sc canvas.gone { opacity: 0; pointer-events: none; }
+.cap { border: 1px solid var(--line); border-radius: 6px; padding: 20px 18px; background: var(--panel); }
+.cap.locked { text-align: center; border-style: dashed; color: var(--mute); }
+.cap.locked b { display: block; font-family: var(--mono); font-size: 22px; color: var(--gold); margin: 4px 0; }
+.cap p { margin: 0 0 10px; color: #cdd5e8; font-weight: 300; text-wrap: pretty; }
+.cap p.to { color: var(--ink); font-weight: 500; font-size: 17px; }
+.cap p.from { text-align: right; color: var(--rose); margin: 14px 0 0; }
+.sm { margin: 0 0 10px; font-size: 13px; color: var(--mute); font-weight: 300; }
+textarea { width: 100%; resize: vertical; font-family: var(--thai); font-size: 15px; color: var(--ink); background: #080c15; border: 1px solid #26314a; border-radius: 6px; padding: 12px; min-height: 92px; }
+textarea:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; }
+.row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.rl { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rl li { border-left: 2px solid var(--rose); padding: 4px 0 4px 12px; color: #cdd5e8; font-weight: 300; overflow-wrap: anywhere; }
+.rl time { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--mute); }
+
+.pl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pc { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; min-width: 0; --c: #5b8cff; }
+.pc.p2 { --c: var(--rose); }
+.pc .bar { height: 4px; background: var(--c); }
+.pc .in { padding: 12px 12px 14px; }
+.pc .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; color: var(--c); margin: 0; }
+.pc h3 { margin: 2px 0 8px; font-size: 22px; font-weight: 500; }
+.pc .lb { margin: 8px 0 4px; font-size: 11px; color: var(--mute); }
+.chs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch { border: 1px solid #26314a; border-radius: 99px; padding: 1px 10px; font-size: 12.5px; color: #cdd5e8; font-weight: 300; }
+.co { margin-top: 10px; border: 1px dashed #2a3652; border-radius: 6px; padding: 12px 14px; }
+.co h4 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--gold); }
+.co p { margin: 10px 0 0; font-size: 13.5px; color: #b7c1d8; font-weight: 300; text-wrap: pretty; }
+.vic { position: fixed; inset: 0; z-index: 50; background: radial-gradient(90% 70% at 50% 45%, #1a1405 0%, #05070c 75%); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow: hidden; }
+.vic-rays { position: absolute; left: 50%; top: 42%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; background: repeating-conic-gradient(from 0deg, rgba(255, 207, 90, .16) 0 7deg, transparent 7deg 20deg); -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 55%); mask-image: radial-gradient(circle, #000 0%, transparent 55%); animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.vic-in { position: relative; width: 100%; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.vic-k { margin: 0; font-family: var(--mono); letter-spacing: .3em; font-size: 12px; color: #d9c88f; }
+.vic-t { margin: 0; font-family: var(--thai); font-weight: 500; font-size: clamp(52px, 17vw, 84px); line-height: 1; letter-spacing: .06em; background: linear-gradient(180deg, #fff6c8 0%, #ffd45a 45%, #e09a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #6b4308) drop-shadow(0 0 24px rgba(255, 190, 60, .45)); animation: vicIn .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes vicIn { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.vic-d { margin: 0; font-family: var(--mono); letter-spacing: .2em; font-size: 13px; color: var(--gold); }
+.vic-s { list-style: none; margin: 14px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.vic-s li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; background: rgba(255, 214, 102, .07); border: 1px solid rgba(255, 214, 102, .2); border-radius: 4px; font-size: 14px; animation: rise .6s ease both; }
+.vic-s li b { font-family: var(--mono); font-weight: 500; color: #ffe08a; font-variant-numeric: tabular-nums; text-align: right; }
+.vic-s li span { color: #d6dcec; font-weight: 300; text-align: left; }
+.vic-m { margin: 12px 0 0; font-size: 18px; font-weight: 500; color: #fff; }
+.vic-m em { font-style: normal; color: var(--rose); }
+.vic-in button { margin-top: 10px; border-color: #7a5d1c; color: #ffe08a; background: rgba(255, 214, 102, .06); }
+.cr { position: relative; height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #04060a; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%); }
+.cr-in { position: absolute; left: 0; right: 0; top: 0; text-align: center; padding: 0 20px; transform: translateY(300px); }
+.cr.play .cr-in { animation: crawl 42s linear forwards; }
+@keyframes crawl { from { transform: translateY(300px); } to { transform: translateY(-100%); } }
+.cr-in h5 { margin: 26px 0 4px; font-family: var(--mono); font-size: 11px; letter-spacing: .22em; font-weight: 400; color: var(--mute); }
+.cr-in p { margin: 0; font-size: 16px; color: var(--ink); font-weight: 300; }
+.cr-in .big { font-size: 24px; font-weight: 500; color: var(--gold); margin-top: 28px; }
+@media (max-width: 360px) { .pl { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .vic-rays, .vic-t, .vic-s li { animation: none; }
+  .cr { height: auto; -webkit-mask-image: none; mask-image: none; }
+  .cr-in { position: static; transform: none; padding: 10px 20px 24px; }
+  .cr.play .cr-in { animation: none; }
+}
+</style>
+</head>
+<body>
+
+
+<main class="wrap">
+  <header class="top">
+    <span class="chip" id="chip">3 YEARS · 25.12.2026</span>
+    <span class="count" id="count"></span>
+  </header>
+  <div class="tabs" role="group" aria-label="เลือกฉาก"><button type="button" id="tabR" class="on" aria-pressed="true">ช่อกุหลาบ</button><button type="button" id="tabT" aria-pressed="false">ต้นคริสต์มาส</button></div>
+  <section class="stage" aria-label="ช่อกุหลาบที่ค่อยๆ ถูกวาดด้วยตัวอักษร">
+    <canvas id="cv" role="img" aria-label="ช่อกุหลาบ 19 ดอก วาดจากตัวอักษร พร้อมข้อความ FOR YOU"></canvas>
+    <div class="timer" id="timer">t 00.00s</div>
+    <button class="snd" id="snd" type="button" aria-pressed="false">♪ เสียง: ปิด</button>
+    <button class="snd mus" id="mus" type="button" aria-pressed="false">♫ เพลง: ปิด</button>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="code" aria-hidden="true">
+    <div class="code-head"><span id="fname">roses.js</span><span>running &nbsp;30 fps</span></div>
+    <div id="code"></div>
+  </section>
+  <section class="lock" id="lock">
+    <p class="lock-k">ของขวัญจากเนคจะเปิดวันที่ 25 ธ.ค. 2026</p>
+    <div class="cd" id="cd" aria-live="off"></div>
+    <p class="lock-s">มีจดหมาย รูปของเรา และคำสัญญารออยู่ข้างใน</p>
+  </section>
+  <div class="vic" id="vic" hidden role="dialog" aria-modal="true" aria-label="VICTORY">
+    <div class="vic-rays"></div>
+    <div class="vic-in">
+      <p class="vic-k">3 YEARS TOGETHER</p>
+      <h2 class="vic-t">VICTORY</h2>
+      <p class="vic-d">25 . 12 . 2026</p>
+      <ul class="vic-s" id="vicS"></ul>
+      <p class="vic-m">MVP: เนค <em>&amp;</em> บัว</p>
+      <button type="button" id="vicGo">แตะเพื่อไปต่อ</button>
+    </div>
+  </div>
+  <div class="secret" id="secret" hidden>
+    <section class="live">
+      <p class="k">เราอยู่ด้วยกันมาแล้ว</p>
+      <p class="big" id="live"></p>
+      <p class="k">นับตั้งแต่ 25 ธ.ค. 2023</p>
+    </section>
+    <div class="row" style="justify-content:center"><button class="fw" id="fw" type="button">ยิงพลุอีกครั้ง</button><button id="vicAgain" type="button">ดู VICTORY อีกครั้ง</button></div>
+    <section class="letter">
+      <button class="env" id="env" type="button"><span class="flap"></span>แตะเพื่อเปิดจดหมาย</button>
+      <article id="letter" hidden></article>
+    </section>
+    <section>
+      <h2>3 ปีของเรา</h2>
+      <ol class="tl" id="tl"></ol>
+    </section>
+    <section>
+      <h2>ผู้เล่น 2 คน</h2>
+      <div class="pl" id="pl"></div>
+      <div id="co"></div>
+    </section>
+    <section>
+      <h2>เหตุผลที่รักเธอ</h2>
+      <div class="rs">
+        <p class="rt" id="rtxt">กดปุ่มเพื่อเปิดเหตุผลแรก</p>
+        <button id="rbtn" type="button">สุ่มเหตุผลที่รักเธอ</button>
+        <p class="rc" id="rcnt"></p>
+      </div>
+    </section>
+    <section>
+      <h2>บัวรู้จักเนคแค่ไหน</h2>
+      <div id="quiz"></div>
+    </section>
+    <section>
+      <h2>การ์ดขูด</h2>
+      <p class="sm">ใช้นิ้วขูดตรงสีเงิน</p>
+      <div class="scr" id="scr"></div>
+    </section>
+    <section>
+      <h2>คำสัญญาปีที่ 4</h2>
+      <div class="prom" id="prom"></div>
+    </section>
+    <section>
+      <h2>กล่องเวลา</h2>
+      <div id="cap"></div>
+    </section>
+    <section>
+      <h2>ตอบกลับเนค</h2>
+      <p class="sm" id="rhint">พิมพ์อะไรถึงเนคก็ได้ ข้อความจะถูกเก็บไว้ในหน้านี้</p>
+      <textarea id="rtext" maxlength="600" placeholder="พิมพ์ถึงเนคตรงนี้..." aria-label="ข้อความถึงเนค"></textarea>
+      <div class="row"><button id="rsend" type="button">ส่งให้เนค</button><button id="rcopy" type="button" hidden>คัดลอกข้อความ</button></div>
+      <p class="sm" id="rstat" style="margin-top:10px"></p>
+      <ul class="rl" id="rlist"></ul>
+    </section>
+    <a class="song" id="song" href="https://www.youtube.com/results?search_query=%E0%B9%80%E0%B8%88%E0%B8%B4%E0%B8%94%E0%B8%88%E0%B8%A3%E0%B8%B1%E0%B8%AA%20%E0%B8%A2%E0%B8%B1%E0%B8%87%E0%B9%82%E0%B8%AD%E0%B8%A1" target="_blank" rel="noopener">ฟังเพลงของเรา · เจิดจรัส ยังโอม</a>
+    <section>
+      <h2>เครดิตท้ายเรื่อง</h2>
+      <div class="cr" id="cr"><div class="cr-in" id="crIn"></div></div>
+      <div class="row" style="justify-content:center"><button id="crAgain" type="button">เล่นเครดิตอีกครั้ง</button></div>
+    </section>
+  </div>
+  <button id="replay" type="button">ดูอีกครั้ง</button>
+</main>
+
+<script>
+(function () {
+  // ---------- ข้อความ แก้ตรงนี้ได้ ----------
+  var CFG = {
+    date: new Date(2026, 11, 25),
+    since: new Date(2023, 11, 25),
+    from: 'เนค', to: 'บัว',
+    letter: [
+      'สุขสันต์วันครบรอบ 3 ปีนะ บัว เวลาผ่านไปไวมากๆ เผลอแป๊บเดียวเราก็เดินทางด้วยกันมาถึงปีที่ 3 แล้ว',
+      'ตลอดเวลาที่ผ่านมา เราผ่านอะไรด้วยกันมาเยอะมาก ทั้งวันที่หัวเราะด้วยกันจนเหนื่อย และวันที่เจอเรื่องหนักๆ จนแทบไม่ไหว ขอบคุณที่เธอไม่เคยปล่อยมือ และคอยเป็นพื้นที่ปลอดภัยให้กันเสมอมา',
+      'การมีเธออยู่ข้างๆ ทำให้ทุกวันธรรมดากลายเป็นวันที่พิเศษขึ้นเยอะเลย ไม่ว่าปีต่อๆ ไปจะต้องเจอกับอะไร ขอแค่มีเธอเดินอยู่ข้างๆ แบบนี้ก็อุ่นใจที่สุดแล้ว',
+      'รักเธอมากๆ นะ อยู่ด้วยกันไปนานๆ เลย'
+    ],
+    timeline: [
+      { when: 'วันแรกที่เจอ', title: 'ที่โรงหนัง', ticket: true, text: 'เจอกันครั้งแรกตอนดูธี่หยด 1 แต่เราไม่ได้นั่งข้างกัน แอบเสียดายนิดหน่อย แต่ไม่เป็นไร เพราะหลังจากนั้นเราก็ได้คุยกัน' },
+      { when: '25 ธ.ค. 2023', title: 'เริ่มนับวันแรกของเรา', text: 'วันที่เราเริ่มเป็นเรา' },
+      { when: 'ปีแรกๆ', title: 'ช่วงที่เล่นกีฬากันบ่อย', text: 'เธอออกจากบ้านมาหาเกือบทุกอาทิตย์ ชอบช่วงนั้นมาก', img: 'p1.jpg', alt: 'เนคกับบัวตอนเล่นกีฬา', cap: 'ปีแรกๆ' },
+      { when: 'ปีกว่าๆ', title: 'ที่ร้านตัดผม', text: 'ตอนที่เธอมารอเราที่ร้านตัดผม น่ารักดี', img: 'p2.jpg', alt: 'เนคกับบัวถ่ายเซลฟี่ที่ร้านตัดผม', cap: 'รอเราที่ร้าน' },
+      { when: 'ล่าสุด', title: 'ไปกรุงเทพด้วยกัน', text: 'เธอแต่งตัวแซ่บมาก ทรงซ้อสุดๆ ถ่ายรูปกันไว้เต็มเลย', img: 'p3.jpg', alt: 'ภาพถ่ายตู้ถ่ายรูปของเนคกับบัว', cap: 'FOTOYA', strip: true }
+    ],
+    players: [
+      { tag: 'PLAYER 1', name: 'เนค', lb: 'ฮีโร่ ROV', items: ['คาเฟนี่', 'เอ็นโซ่'] },
+      { tag: 'PLAYER 2', name: 'บัว', lb: 'ฮีโร่ ROV', items: ['โตโร่'] }
+    ],
+    roblox: ['Murder Mystery 2', 'Illegal Soccer', 'Durian Garden'],
+    anime: ['Solo Leveling', 'Hunter x Hunter', 'Blue Lock', 'Jujutsu Kaisen', 'The Ramparts of Ice'],
+    momentRoblox: 'ตอนเล่น Illegal Soccer เนคเห็นบัวสนุกมาก แล้วดีใจตามไปด้วย',
+    momentAnime: 'ตอนดู The Ramparts of Ice อินไปพร้อมกัน จิกหมอน และหมั่นไส้พระเอกด้วยกัน',
+    credits: [
+      ['นำแสดงโดย', 'เนค', 'บัว'],
+      ['ฉากเปิดเรื่อง', 'โรงหนัง ธี่หยด 1 (ที่นั่งไม่ติดกัน)'],
+      ['คู่หูในสนาม', 'คาเฟนี่  เอ็นโซ่  โตโร่'],
+      ['แมพประจำ', 'Murder Mystery 2', 'Illegal Soccer', 'Durian Garden'],
+      ['ซีนที่ดูไปจิกหมอนไป', 'The Ramparts of Ice'],
+      ['อาหารประจำเรื่อง', 'ข้าวกะเพรา และชาบู'],
+      ['เพลงประกอบ', 'เจิดจรัส · ยังโอม'],
+      ['ขอบคุณ', 'ที่ไม่เคยปล่อยมือ']
+    ],
+    reasons: [
+      'เป็นคนพูดตรงๆ',
+      'ชอบเล่นกีฬา เล่นด้วยกันแล้วสนุก',
+      'ชอบชมเก่งแบบเว่อร์ๆ ฟังแล้วยิ้มทุกที',
+      'รักหมา รักสัตว์ ใจดีกับทุกตัว',
+      'น่ารักมาก เห็นแล้วนึกถึงแมวตัวฟูๆ',
+      'เห็นใจคนอื่น และมีเหตุผลมากๆ',
+      'ดวงตาสวยมาก',
+      'กวนๆ แต่สนุก อยู่ด้วยแล้วไม่เคยเบื่อ'
+    ],
+    quiz: [
+      { q: 'ชื่อเล่นเต็มๆ ของเนคคืออะไร', o: ['เนคเกอร์', 'เนคไท', 'เนคตาร์', 'เนกซัส'], a: 1 },
+      { q: 'เนคเกิดวันที่เท่าไหร่', o: ['3 กุมภาพันธ์', '12 ธันวาคม', '23 มกราคม', '9 มีนาคม'], a: 2 },
+      { q: 'ข้าวตามสั่งเมนูประจำของเนคคือ', o: ['ผัดซีอิ๊ว', 'คะน้าหมูกรอบ', 'ข้าวผัด', 'ข้าวกะเพรา'], a: 3 },
+      { q: 'ไปกินข้างนอก เนคชอบกินอะไรมากที่สุด', o: ['หมูกระทะ', 'ชาบู', 'ซูชิ', 'ส้มตำ'], a: 1 },
+      { q: 'เนคไม่ชอบอะไรที่สุด', o: ['ผักชี', 'ตื่นเช้า', 'งูกับแมงมุม', 'การบ้าน'], a: 2 },
+      { q: 'เราเจอกันครั้งแรกที่ไหน', o: ['โรงเรียน', 'โรงหนัง', 'สนามกีฬา', 'ห้างสรรพสินค้า'], a: 1 }
+    ],
+    coupons: [
+      { t: 'คูปองกินชาบูด้วยกัน 1 มื้อ', s: 'บัวเลือกร้านได้เลย' },
+      { t: 'คูปองกอดแน่นๆ 1 ครั้ง', s: 'ใช้ได้ทุกเมื่อ ไม่มีวันหมดอายุ' },
+      { t: 'คูปองดูหนังด้วยกัน 1 เรื่อง', s: 'คราวนี้ได้นั่งติดกันแน่นอน' }
+    ],
+    capsuleAt: new Date(2027, 11, 25),
+    capsule: [
+      'ถึงบัวในวันครบรอบ 4 ปี',
+      'ถ้าเธอได้อ่านข้อความนี้ แปลว่าเรายังอยู่ด้วยกันมาถึงวันนี้ ดีใจมากเลย',
+      'ตอนที่เขียน เรายังไม่รู้เลยว่าปีหน้าจะเจออะไรบ้าง แต่รู้อย่างเดียวว่ายังอยากเดินไปกับเธออยู่ ไม่ว่าจะอยู่ใกล้หรือไกลกัน',
+      'หวังว่าตอนนี้เราจะได้ไปที่ที่เธออยากไปแล้ว หวังว่าเธอยังกวนๆ แต่สนุกเหมือนเดิม และยังเป็นคนพูดตรงๆ ใจดี น่ารักเหมือนแมวตัวฟูๆ แบบที่เป็นมาตลอด',
+      'ขอบคุณที่อยู่ด้วยกันมาอีกหนึ่งปีนะ รักเธอเหมือนเดิม หรือมากกว่าเดิมอีก'
+    ],
+    promises: [
+      'จะเรียนจบไปด้วยกัน ต่อให้ต้องไปอยู่คนละที่ เราก็จะไม่หายไปไหน',
+      'ถ้ามีเรื่องไม่สบายใจ จะพูดกันตรงๆ ไม่เงียบใส่กัน',
+      'ในปีที่ 4 จะพาเธอไปเที่ยวที่เธออยากไปให้ได้สักที่'
+    ]
+  };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var TAU = Math.PI * 2;
+
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rng = mulberry(2512);
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function bez(p0, p1, p2, p3, u) {
+    var m = 1 - u, a = m * m * m, b = 3 * m * m * u, c = 3 * m * u * u, d = u * u * u;
+    return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1], a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]];
+  }
+
+  // ---------- geometry ----------
+  var TILT = 0.22, cT = Math.cos(TILT), sT = Math.sin(TILT);
+  var NR = 19, DOME = [0, 0.62, 0], RX = 0.95, RY = 0.78, RZ = 0.74, i, k;
+  var roses = [];
+  var dirD = norm([0, 0.4, 1]), dirE1 = [1, 0, 0], dirE2 = cross(dirD, dirE1);
+  var cap = 70 * Math.PI / 180;
+  for (i = 0; i < NR; i++) {
+    var ph = Math.acos(1 - (i + 0.5) / NR * (1 - Math.cos(cap)));
+    var th = i * 2.39996 + 0.6;
+    var lx = Math.sin(ph) * Math.cos(th), ly = Math.sin(ph) * Math.sin(th), lz = Math.cos(ph);
+    var dv = [dirE1[0] * lx + dirE2[0] * ly + dirD[0] * lz, dirE1[1] * lx + dirE2[1] * ly + dirD[1] * lz, dirE1[2] * lx + dirE2[2] * ly + dirD[2] * lz];
+    var rx = DOME[0] + RX * dv[0], ry = DOME[1] + RY * dv[1], rz = DOME[2] + RZ * dv[2];
+    var n = norm([(rx - DOME[0]) / (RX * RX), (ry - DOME[1]) / (RY * RY), (rz - DOME[2]) / (RZ * RZ)]);
+    var a = norm(cross([0, 1, 0], n)); if (Math.abs(n[1]) > 0.98) a = [1, 0, 0];
+    var b = cross(n, a);
+    roses.push({ c: [rx, ry, rz], n: n, a: a, b: b, r: 0.34 + 0.05 * rng(), bud: 3.2 + rng() * 1.3, os: 0, s: 0, e: 0, tint: 0.8 + rng() * 0.45,
+      lit: 0.82 + 0.3 * clamp(n[0] * -0.3 + n[1] * 0.8 + n[2] * 0.5, 0, 1) });
+  }
+  var order = roses.slice().sort(function (p, q) { return (q.c[1] + q.c[2] * 0.2) - (p.c[1] + p.c[2] * 0.2); });
+  order.forEach(function (R, rank) { R.os = 5.0 + rank * 0.39; });
+
+  // rose particles: 6 layers of petals (outer layers open first), each petal a curved strip
+  var LAYERS = 6, LCNT = [4500, 3888, 3096, 2232, 1620, 864], LPET = [7, 6, 5, 5, 4, 3];
+  var PER = 16200, NP = NR * PER;
+  var PL = new Uint8Array(NP), PA = new Float32Array(NP), PBB = new Float32Array(NP), PTC = new Float32Array(NP), PTS = new Float32Array(NP), PSY = new Float32Array(NP), PRI = new Float32Array(NP);
+  var PCR = new Float32Array(NP), PCG = new Float32Array(NP), PCB = new Float32Array(NP), PGL = new Float32Array(NP), PCI = new Uint8Array(NP);
+  var HVc = 'MWBOEQ#8@', MDc = 'LOVEYU3SAN', LTc = 'ilvcoe:;';
+  (function () {
+    for (var kk = 0; kk < NR; kk++) {
+      var q = kk * PER; roses[kk].s = q; roses[kk].e = q + PER;
+      for (var l = 0; l < LAYERS; l++) {
+        var nP = LPET[l], lt2 = Math.pow(l / (LAYERS - 1), 0.8);
+        for (var c = 0; c < LCNT[l]; c++, q++) {
+          var m = (rng() * nP) | 0, thm = (m + 0.5 * (l % 2)) / nP * TAU + l * 0.7 + kk;
+          var aa = 0.14 + 0.86 * Math.sqrt(rng()), bb = rng() * 2 - 1, hw = TAU / nP / 2 * 1.3, tt = thm + bb * hw * (0.4 + 0.6 * aa);
+          PL[q] = l; PA[q] = aa; PTC[q] = Math.cos(tt); PTS[q] = Math.sin(tt);
+          PSY[q] = Math.sin(aa * 1.9); PBB[q] = Math.pow(Math.abs(bb), 3) * aa; PRI[q] = 0.05 * Math.pow(aa, 3) * Math.sin(bb * 4 + l * 1.3 + kk);
+          var f = (0.5 + 0.62 * aa) * (Math.abs(bb) > 0.9 ? 0.5 : 1) * ((aa > 0.92 && Math.abs(bb) < 0.85) ? 1.22 : 1) * (0.9 + 0.2 * rng() + 0.1 * Math.sin(bb * 3 + l));
+          var lift = (aa > 0.92 && Math.abs(bb) < 0.85) ? 18 : 0;
+          PCR[q] = Math.min(255, (238 - 70 * lt2) * f + lift); PCG[q] = Math.min(255, (118 - 88 * lt2) * f + lift); PCB[q] = Math.min(255, (134 - 80 * lt2) * f + lift);
+          PGL[q] = (l < 3 && aa > 0.6 && rng() < 0.05) ? 0.1 + rng() * 6.28 : 0; PCI[q] = (rng() * 255) | 0;
+        }
+      }
+    }
+  })();
+
+  // static particles: stems, ribbon, tie, paper, leaves
+  var stat = [];
+  function addS(x, y, z, ta, ch, r, g, b, fresh) { stat.push({ x: x, y: y, z: z, ta: ta, ch: ch.charCodeAt(0), r: r, g: g, b: b, f: fresh }); }
+  roses.forEach(function (R, ki) {
+    var foot = [(rng() - 0.5) * 0.28, -1.4, (rng() - 0.5) * 0.28];
+    var lift = [foot[0] * 0.5, -0.3, foot[2] * 0.5];
+    var neck = [R.c[0] - R.n[0] * 0.7, R.c[1] - R.n[1] * 0.7, R.c[2] - R.n[2] * 0.7];
+    var tip = [R.c[0] - R.n[0] * 0.15, R.c[1] - R.n[1] * 0.15, R.c[2] - R.n[2] * 0.15];
+    for (var j = 0; j < 64; j++) {
+      var u = (j + rng() * 0.8) / 64;
+      var p = bez(foot, lift, neck, tip, u), p2 = bez(foot, lift, neck, tip, Math.min(1, u + 0.03));
+      var dx = p2[0] - p[0], dy = p2[1] - p[1], ch;
+      if (Math.abs(dx) < 0.35 * Math.abs(dy)) ch = '|!lI|'.charAt((rng() * 5) | 0);
+      else ch = dx * dy > 0 ? '/' : '\\';
+      var sh = 0.75 + rng() * 0.4, cream = rng() < 0.14;
+      addS(p[0] + (rng() - 0.5) * 0.02, p[1], p[2] + (rng() - 0.5) * 0.02, 0.3 + u * 2.6 + rng() * 0.25, ch,
+        cream ? 205 : 58 * sh, cream ? 232 : 158 * sh, cream ? 190 : 78 * sh, true);
+    }
+  });
+  for (i = 0; i < 140; i++) { // golden tie
+    var aa2 = rng() * TAU, yy = -0.66 + rng() * 0.16;
+    addS(0.13 * Math.cos(aa2), yy, 0.13 * Math.sin(aa2) + 0.04, 3.6 + rng() * 0.6, '=#H%'.charAt((rng() * 4) | 0), 205 + rng() * 40, 160 + rng() * 40, 70 + rng() * 40, false);
+  }
+  [-1, 1].forEach(function (sd) { // bow loops and ribbon tails
+    for (var j = 0; j < 46; j++) { var an = rng() * TAU; addS(sd * 0.13 + Math.cos(an) * 0.1, -0.6 + Math.sin(an) * 0.055, 0.18, 3.9 + rng() * 0.4, 'Oo0@'.charAt((rng() * 4) | 0), 226 + rng() * 20, 60 + rng() * 30, 86 + rng() * 25, false); }
+    for (var j2 = 0; j2 < 56; j2++) { var u2 = rng(), tx = sd * (0.06 + 0.24 * u2 * u2), ty = -0.66 - 0.4 * u2; addS(tx + (rng() - 0.5) * 0.03, ty, 0.2, 4.0 + u2 * 0.6, sd > 0 ? '\\' : '/', 222 + rng() * 25, 58 + rng() * 30, 84 + rng() * 25, false); }
+  });
+  for (i = 0; i < 3400; i++) { // pleated paper, back half only
+    var line = rng() < 0.72;
+    var phi = line ? Math.floor(rng() * 36) / 36 * TAU + (rng() - 0.5) * 0.025 : rng() * TAU;
+    var zz = Math.sin(phi); if (zz > 0.3) continue;
+    var h = rng(), sc = 1 + 0.045 * Math.sin(18 * phi);
+    var rad = (0.12 + 1.08 * Math.pow(h, 0.85)) * sc, cx0 = Math.cos(phi);
+    var rimBand = h > 0.9;
+    var ch2 = rimBand ? '-_~'.charAt((rng() * 3) | 0) : !line ? '.:\''.charAt((rng() * 3) | 0) : (cx0 < -0.15 ? '\\' : cx0 > 0.15 ? '/' : '|');
+    var g0 = (rimBand ? 185 : line ? 150 : 95) * (0.7 + 0.3 * h) * (0.85 + rng() * 0.3);
+    addS(rad * cx0, -0.2 + 0.92 * h + (rimBand ? 0.04 * Math.sin(18 * phi) : 0), rad * zz * 0.8 - 0.05, 3.0 + h * 1.5, ch2, g0, g0 * 1.02, g0 * 1.08, false);
+  }
+  [-1, 1].forEach(function (sd) { // leaves with lateral veins
+    var B = [sd * 0.3, -0.02, 0.2], Tp = [sd * 1.22, 0.12, 0.3];
+    for (var j = 0; j < 430; j++) {
+      var s = rng(), w = (rng() * 2 - 1), wid = Math.pow(Math.sin(Math.PI * s), 0.8) * 0.15;
+      var px = B[0] + (Tp[0] - B[0]) * s, py = B[1] + (Tp[1] - B[1]) * s, pz = B[2] + (Tp[2] - B[2]) * s;
+      var vein = Math.abs(w) < 0.06, lat = !vein && Math.abs((s * 9) % 1 - Math.abs(w) * 0.9) < 0.07;
+      py += w * wid * 0.95 + 0.12 * Math.sin(Math.PI * s) - 0.1 * s; pz += w * wid * 0.3;
+      addS(px, py, pz, 3.3 + s * 1.0, (vein || lat) ? ((vein ? (sd < 0 ? '\\' : '/') : (w * sd > 0 ? '/' : '\\'))) : '#%&@'.charAt((rng() * 4) | 0),
+        vein ? 160 : lat ? 120 : 36 + rng() * 40, vein ? 220 : lat ? 190 : 116 + rng() * 54, vein ? 160 : lat ? 130 : 56 + rng() * 40, false);
+    }
+  });
+
+  // stars
+  var stars = [];
+  for (i = 0; i < 150; i++) stars.push({ x: rng(), y: rng(), p: rng() * TAU, c: '.+*·.'.charAt((rng() * 5) | 0) });
+
+  // ---------- canvas grid (software renderer) ----------
+  var pstep = (window.innerWidth < 700 ? 3 : 1), W, H, cols, rows, cellW, cellH, S, ox, oy, zb, cc, cr, cg, cbl, dpr, Wd, Hd, cwD, chD, img, buf32, gam = 1, cellCss = 1.7, glyphs = {};
+  function glyph(code) {
+    var g = glyphs[code]; if (g) return g;
+    var c = document.createElement('canvas'); c.width = cwD; c.height = chD;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    x.font = '600 ' + (cwD * 1.62).toFixed(1) + 'px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    x.fillText(String.fromCharCode(code), cwD / 2, chD * 0.56);
+    var d = x.getImageData(0, 0, cwD, chD).data, m = new Uint8Array(cwD * chD);
+    for (var q = 0; q < m.length; q++) { var v = d[q * 4 + 3] * 1.9; m[q] = v > 255 ? 255 : v; }
+    glyphs[code] = m; return m;
+  }
+  function size() {
+    var r = cv.getBoundingClientRect(); if (!r.width) return;
+    W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cwD = Math.max(3, Math.round(cellCss * dpr)); chD = Math.round(cwD * 1.7);
+    Wd = Math.round(W * dpr); Hd = Math.round(H * dpr);
+    cv.width = Wd; cv.height = Hd;
+    cols = Math.floor(Wd / cwD); rows = Math.floor(Hd / chD);
+    cellW = cwD / dpr; cellH = chD / dpr;
+    S = W / 3.4; ox = cols * cellW / 2; oy = H * 0.46;
+    var n = cols * rows; zb = new Float32Array(n); cc = new Uint16Array(n); cr = new Uint8Array(n); cg = new Uint8Array(n); cbl = new Uint8Array(n);
+    glyphs = {}; img = ctx.createImageData(Wd, Hd); buf32 = new Uint32Array(img.data.buffer);
+  }
+  function cell(col, row, d, ch, r, g, b) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+    var i2 = row * cols + col;
+    if (d > zb[i2]) { zb[i2] = d; cc[i2] = ch; cr[i2] = r; cg[i2] = g; cbl[i2] = b; }
+  }
+  var PCc = 0, PRr = 0, PD = 0;
+  function proj(x, y, z) { var sy = y * cT - z * sT; PD = z * cT + y * sT; PCc = Math.floor((ox + x * S) / cellW); PRr = Math.floor((oy - sy * S) / cellH); }
+  function put(x, y, z, ch, r, g, b) {
+    proj(x, y, z);
+    cell(PCc, PRr, PD, ch, r > 255 ? 255 : r, g > 255 ? 255 : g, b > 255 ? 255 : b);
+  }
+  function blit() {
+    buf32.fill(0);
+    var n = cols * rows, gm = gam;
+    for (var i2 = 0; i2 < n; i2++) {
+      var ch = cc[i2]; if (!ch) continue;
+      var m = glyph(ch), col = i2 % cols, row = (i2 / cols) | 0;
+      var rr = cr[i2] * gm, gg = cg[i2] * gm, bb = cbl[i2] * gm;
+      var rgb = ((bb > 255 ? 255 : bb) << 16) | ((gg > 255 ? 255 : gg) << 8) | (rr > 255 ? 255 : rr);
+      var base = row * chD * Wd + col * cwD, mo = 0;
+      for (var y = 0; y < chD; y++) {
+        var bo = base + y * Wd;
+        for (var x = 0; x < cwD; x++) { var a = m[mo++]; if (a) buf32[bo + x] = (a << 24) | rgb; }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    for (var ci2 = 0; ci2 < caps.length; ci2++) {
+      var C = caps[ci2], fs = C.px * dpr;
+      ctx.font = '600 ' + fs + 'px "JetBrains Mono", ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.globalAlpha = C.a * gm;
+      if (C.pal) { var cp = [[230, 70, 80], [240, 200, 100], [90, 200, 120]], wch = ctx.measureText('M').width, x0 = Wd / 2 - wch * TMSG.length / 2;
+        for (var q2 = 0; q2 < C.txt.length; q2++) { var pc = cp[(q2 >> 1) % 3]; ctx.fillStyle = 'rgb(' + pc[0] + ',' + pc[1] + ',' + pc[2] + ')'; ctx.fillText(C.txt.charAt(q2), x0 + wch * (q2 + 0.5), Hd * C.y); } }
+      else { ctx.fillStyle = 'rgb(' + C.c[0] + ',' + C.c[1] + ',' + C.c[2] + ')'; ctx.fillText(C.txt, Wd / 2, Hd * C.y); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- falling petals ----------
+  var petals = [], lastT = 0;
+  var petalCh = '*`~(,)';
+  function spawnPetal(t) {
+    var R = roses[(rng() * NR) | 0], tries = 0;
+    while (R.c[2] < -0.15 && tries++ < 6) R = roses[(rng() * NR) | 0];
+    var ang = rng() * TAU, rr = R.r * (0.6 + rng() * 0.5);
+    petals.push({
+      x: R.c[0] + R.a[0] * rr * Math.cos(ang) + R.b[0] * rr * Math.sin(ang),
+      y: R.c[1] + R.a[1] * rr * Math.cos(ang) + R.b[1] * rr * Math.sin(ang),
+      z: R.c[2] + R.a[2] * rr * Math.cos(ang) + R.b[2] * rr * Math.sin(ang) + 0.1,
+      vy: 0.32 + rng() * 0.25, ph: rng() * TAU, vx: (rng() - 0.5) * 0.12, ch: petalCh.charCodeAt((rng() * petalCh.length) | 0), cl: rng()
+    });
+  }
+
+  function burst(px, py) {
+    tone(1318.5, 0.25, 'triangle', 0.045); tone(1760, 0.3, 'sine', 0.035, 0.07);
+    var wx = (px - ox) / S, wy = ((oy - py) / S) / cT;
+    for (var q = 0; q < 16; q++) petals.push({ x: wx + (rng() - 0.5) * 0.15, y: wy + (rng() - 0.5) * 0.1, z: 0.7, vy: 0.15 + rng() * 0.25, up: 0.5 + rng() * 0.9, ph: rng() * TAU, vx: (rng() - 0.5) * 0.7, ch: 42, cl: rng(), h: q % 2 === 0 });
+  }
+  cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top); });
+
+  // ---------- code text ----------
+  var CODE = [
+    "// roses.js  a bouquet of 19 roses, drawn with letters while this code is typed",
+    "const TAU = Math.PI * 2, GOLD = 2.39996;",
+    "const ANNIVERSARY = '2026-12-25';   // nek + bua, 3 years",
+    "const WAIST = [0, -0.2, 0], DOME = [0, 0.7, 0];",
+    "",
+    "function build(seed) {",
+    "  const rng = mulberry(seed);",
+    "  const roses = rosePlaces();",
+    "  const stems = growStems(roses);",
+    "  const paper = wrapPaper(WAIST, 1.15);",
+    "  return { roses, stems, paper };",
+    "}",
+    "",
+    "// --- stems: one bundle rises to the waist,",
+    "// then every stem fans out to its own rose",
+    "function growStems(roses) {",
+    "  return roses.map((rose, k) => {",
+    "    const foot = [rng() * 0.26 - 0.13, -1.4, rng() * 0.26];",
+    "    const lift = [foot[0] * 0.5, -0.3, foot[2] * 0.5];",
+    "    const tip = sub(rose.at, scale(rose.up, 0.15));",
+    "    return bezier(foot, lift, rose.neck, tip, 38);",
+    "  });",
+    "}",
+    "",
+    "// --- paper: pleated wrapping with a scalloped rim",
+    "function wrapPaper(waist, radius) {",
+    "  const out = [];",
+    "  for (let i = 0; i < 1500; i++) {",
+    "    const phi = (i % 28) / 28 * TAU;",
+    "    const rim = 1 + 0.05 * Math.sin(14 * phi);",
+    "    if (Math.sin(phi) > 0.25) continue;  // back half only",
+    "    out.push(point(phi, rim * radius));",
+    "  }",
+    "  return out;",
+    "}",
+    "",
+    "// a rose: petals wound round the stem. open = 0 is a bud,",
+    "// open = 1 is a full bloom",
+    "function petal(turn, along, open, angle) {",
+    "  const spread = 1.4 + 4.2 * open;",
+    "  const width = 1 - 0.5 * along;",
+    "  const cup = 1.95 * along + 2 * Math.sin(turn);",
+    "  const r = width * (along + open * 0.7) * cup;",
+    "  return [r * Math.cos(angle), cup, r * Math.sin(angle)];",
+    "}",
+    "",
+    "// the colour of a point on a rose: deep at the base,",
+    "// its own colour in the middle, a pale pink at the rim",
+    "function roseTone(deep, mid, rim, along) {",
+    "  const a = Math.min(1, along * 2.5);",
+    "  const b = Math.max(0, along * 1.6 - 0.6);",
+    "  return mix(mix(deep, mid, a), rim, b);",
+    "}",
+    "",
+    "// --- bloom: the buds swell into roses one after another,",
+    "// from the top down",
+    "const order = roses.map((r, i) => i).sort((i, j) => y(j) - y(i));",
+    "order.forEach((k, rank) => roses[k].open(5 + rank * 0.39));",
+    "",
+    "// --- message: typed under the bouquet when the last roses open",
+    "say('F O R   B U A');",
+    "say('<3');",
+    "",
+    "// --- petals: when everything is open, a few let go",
+    "function fall(rose, t) {",
+    "  const p = rim(rose, Math.random() * TAU);",
+    "  petals.push({ ...p, drift: Math.sin(t * 1.5) * 0.15 });",
+    "}",
+    "",
+    "// 3 years. still growing.",
+    "run(build(2512));"
+  ].join('\n');
+  var CODE_TREE = [
+    "// christmas.js  a tree drawn with letters, like the night we started",
+    "const TIERS = 7, TREE_TOP = 1.1, GROUND = -1.05;",
+    "const YEAR = 2026;   // 3 years, on christmas day",
+    "",
+    "// --- needles: tiers of drooping branches,",
+    "// wide at the bottom, one small cone on top of another",
+    "function needles(n) {",
+    "  const out = [];",
+    "  for (let i = 0; i < n; i++) {",
+    "    const u = 1 - Math.sqrt(rng());       // 0 = bottom",
+    "    const k = Math.floor(u * TIERS);",
+    "    const s = u * TIERS - k;               // inside the tier",
+    "    const r = envelope(k / TIERS) * (1 - 0.72 * s);",
+    "    out.push(onCone(u, r, rng() * TAU));",
+    "  }",
+    "  return out;",
+    "}",
+    "",
+    "// new growth is white, then it settles to green",
+    "const tint = (age) => mix(GREEN, WHITE, Math.max(0, 1 - age / 1.2));",
+    "",
+    "// --- garland: a gold spiral drooping in swags",
+    "function garland(m) {",
+    "  for (let i = 0; i < m; i++) {",
+    "    const u = 0.93 - 0.85 * i / m;",
+    "    const a = i / m * TAU * 6.5;",
+    "    push(spiral(u, a), GOLD);",
+    "  }",
+    "}",
+    "",
+    "// --- baubles: mostly red, some gold, blue and silver",
+    "const BALLS = [RED, RED, GOLD, BLUE, SILVER];",
+    "for (let b = 0; b < 46; b++) ball(pickSurface(), pick(BALLS));",
+    "",
+    "// --- fairy lights: they breathe at their own pace",
+    "const glow = (t, phase) => 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 + phase));",
+    "",
+    "// --- the star: it lights up with long rays,",
+    "// then settles to gold",
+    "function star(t) {",
+    "  const flash = t < 11.2 ? (t - 10.6) / 0.6 : 0.28 + 0.72 * Math.exp(-(t - 11.2) * 1.1);",
+    "  for (let a = 0; a < 8; a++) ray(a * TAU / 8, 0.55 * flash);",
+    "}",
+    "",
+    "// --- presents: boxes with a crossed ribbon and a bow",
+    "const gifts = [RED, BLUE, GREEN, WHITE, RED, BLUE];",
+    "gifts.forEach((c, i) => box(spot(i), c, ribbonFor(c)));",
+    "",
+    "// --- message: typed under the tree",
+    "say('M E R R Y   C H R I S T M A S   2 0 2 6');",
+    "say('3 Y E A R S');",
+    "",
+    "// --- snow: a few hundred flakes, always falling",
+    "const flakes = Array.from({ length: 170 }, () => flake());",
+    "",
+    "// 3 years. merry christmas.",
+    "run(build(2512));"
+  ].join('\n');
+  var CPS = 115;
+  var KW = /^(const|let|for|function|return|class|new|if|of|while|this|continue|else)$/;
+  var TOK = /(\/\/.*$)|('[^']*'?)|(\b\d+\.?\d*\b)|(\b[A-Za-z_$][\w$]*\b)(?=\s*\()|(\b[A-Za-z_$][\w$]*\b)/g;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function hl(line) {
+    var out = '', last = 0, m; TOK.lastIndex = 0;
+    while ((m = TOK.exec(line))) {
+      var s = m[0]; out += esc(line.slice(last, m.index));
+      if (m[1]) out += '<i class="c">' + esc(s) + '</i>';
+      else if (m[2]) out += '<i class="s">' + esc(s) + '</i>';
+      else if (m[3]) out += '<i class="n">' + esc(s) + '</i>';
+      else if (KW.test(s)) out += '<i class="k">' + esc(s) + '</i>';
+      else if (m[4]) out += '<i class="f">' + esc(s) + '</i>';
+      else out += esc(s);
+      last = m.index + s.length;
+    }
+    return out + esc(line.slice(last));
+  }
+  var codeEl = $('#code'), lastTyped = -1;
+  function renderCode(t) {
+    var CODE_ = scene === 'tree' ? CODE_TREE : CODE;
+    var typed = Math.min(CODE_.length, Math.floor(t * CPS));
+    if (typed === lastTyped) return;
+    lastTyped = typed;
+    var lines = CODE_.slice(0, typed).split('\n'), cur = lines.length - 1;
+    var start = Math.max(0, cur - 5), html = '';
+    for (var r = 0; r < 15; r++) {
+      var li = start + r, txt = lines[li], isCur = li === cur;
+      html += '<div class="ln' + (isCur ? ' cur' : '') + '"><em>' + (li + 1) + '</em><span>' + (txt === undefined ? '' : hl(txt)) + (isCur ? '<b class="caret"></b>' : '') + '</span></div>';
+    }
+    codeEl.innerHTML = html;
+  }
+
+  // ---------- gift: header count, lock, letter, timeline, promises ----------
+  (function () {
+    var now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((CFG.date - d0) / 864e5), el = $('#count');
+    el.textContent = days > 0 ? 'อีก ' + days + ' วัน' : days === 0 ? 'วันนี้ครบ 3 ปีแล้ว' : 'ครบ 3 ปีแล้ว';
+  })();
+  $('#letter').innerHTML = '<p class="to">ถึง ' + esc(CFG.to) + '</p>' + CFG.letter.map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') + '<p class="from">จาก ' + esc(CFG.from) + '</p>';
+  $('#env').addEventListener('click', function () { this.hidden = true; $('#letter').hidden = false; var r = cv.getBoundingClientRect(); burst(r.width / 2, r.height * 0.35); });
+  $('#tl').innerHTML = CFG.timeline.map(function (e) {
+    var fig = e.img ? '<figure class="pol' + (e.strip ? ' strip' : '') + '"><img src="' + e.img + '" alt="' + esc(e.alt) + '" loading="lazy"><figcaption>' + esc(e.cap) + '</figcaption></figure>' : '';
+    var tk = e.ticket ? '<div class="tk"><div class="tk-main"><span class="tk-k">CINEMA TICKET</span><b>ธี่หยด 1</b><span>ที่นั่ง: ไม่ได้นั่งข้างกัน</span></div><div class="tk-stub"><span>ADMIT</span><b>2</b></div></div>' : '';
+    return '<li><p class="when">' + esc(e.when) + '</p><h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>' + tk + fig + '</li>';
+  }).join('');
+  $('#prom').innerHTML = CFG.promises.map(function (p, i) { return '<button type="button" data-t="' + esc(p) + '"><span class="n">คำสัญญาข้อ ' + (i + 1) + ' · แตะเพื่อเปิด</span><span class="tx"></span></button>'; }).join('');
+  $('#prom').addEventListener('click', function (e) {
+    var bt = e.target.closest('button'); if (!bt || bt.classList.contains('on')) return;
+    bt.classList.add('on'); bt.querySelector('.n').textContent = 'คำสัญญาข้อ ' + (Array.prototype.indexOf.call(bt.parentNode.children, bt) + 1);
+    bt.querySelector('.tx').textContent = bt.getAttribute('data-t');
+    var r = bt.getBoundingClientRect(), c = cv.getBoundingClientRect(); burst(c.width / 2 + (Math.random() - 0.5) * 80, c.height * 0.4);
+  });
+
+  // ---------- sound ----------
+  var AC = null, soundOn = false, sndBtn = $('#snd');
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  function tone(f, dur, type, vol, delay) {
+    if (!soundOn || !AC) return;
+    var t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function boomSound() {
+    if (!soundOn || !AC) return;
+    var len = Math.floor(AC.sampleRate * 0.35), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var q = 0; q < len; q++) d[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / len, 3);
+    var src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = 0.18; src.connect(g); g.connect(AC.destination); src.start();
+    tone(1568, 0.5, 'triangle', 0.035, 0.05);
+  }
+  function bloomSound(k) { tone(SCALE[k % 6] * (k > 11 ? 2 : 1), 0.9, 'sine', 0.055); }
+  sndBtn.addEventListener('click', function () {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (!AC) { sndBtn.textContent = '♪ ไม่รองรับเสียง'; return; }
+    if (AC.state === 'suspended') AC.resume();
+    soundOn = !soundOn; sndBtn.classList.toggle('on', soundOn); sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    sndBtn.textContent = '♪ เสียง: ' + (soundOn ? 'เปิด' : 'ปิด');
+    if (soundOn) { tone(783.99, 0.3, 'sine', 0.06); tone(1046.5, 0.5, 'sine', 0.05, 0.12); }
+  });
+
+
+  // ---------- our own little beat (original, synthesized) ----------
+  var musicOn = false, mNext = 0, mBar = 0, mTimer = null, mGain = null, BPM = 76;
+  var M_CH = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 329.63], [196, 246.94, 293.66, 392]];
+  var M_BASS = [130.81, 110, 87.31, 98];
+  var M_PEN = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+  var M_MEL = [{ 0: 2, 3: 4, 4: 3, 6: 2 }, { 0: 3, 2: 2, 4: 0, 5: 1, 7: 2 }, { 0: 4, 3: 3, 4: 2, 6: 3 }, { 0: 3, 2: 4, 4: 5, 6: 4 }];
+  function mt(f, when, dur, type, vol, attack) {
+    var o = AC.createOscillator(), g = AC.createGain(), a = attack || 0.015;
+    o.type = type; o.frequency.setValueAtTime(f, when);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(vol, when + a); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(mGain); o.start(when); o.stop(when + dur + 0.05);
+  }
+  function mNoise(when, vol) {
+    var len = Math.floor(AC.sampleRate * 0.05), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var q = 0; q < len; q++) d[q] = (Math.random() * 2 - 1) * (1 - q / len);
+    var src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(mGain); src.start(when);
+  }
+  function playBar(t0, b) {
+    var beat = 60 / BPM, bar = beat * 4, q;
+    M_CH[b].forEach(function (f) { mt(f, t0, bar * 1.05, 'sine', 0.016, 0.5); });
+    mt(M_BASS[b], t0, beat * 1.8, 'sine', 0.06); mt(M_BASS[b], t0 + beat * 2, beat * 1.6, 'sine', 0.05);
+    var o = AC.createOscillator(), g = AC.createGain();
+    [0, 2].forEach(function (k) {
+      var tk = t0 + k * beat; o = AC.createOscillator(); g = AC.createGain();
+      o.frequency.setValueAtTime(130, tk); o.frequency.exponentialRampToValueAtTime(45, tk + 0.18);
+      g.gain.setValueAtTime(0.09, tk); g.gain.exponentialRampToValueAtTime(0.0001, tk + 0.22);
+      o.connect(g); g.connect(mGain); o.start(tk); o.stop(tk + 0.25);
+    });
+    for (q = 0; q < 8; q++) mNoise(t0 + q * beat / 2 + (q % 2 ? 0.01 : 0), q % 2 ? 0.02 : 0.01);
+    var mel = M_MEL[b]; for (q in mel) mt(M_PEN[mel[q]], t0 + (+q) * beat / 2, beat * 1.4, 'triangle', 0.034);
+  }
+  function mSched() { if (!musicOn || !AC) return; while (mNext < AC.currentTime + 0.5) { playBar(mNext, mBar % 4); mNext += 240 / BPM; mBar++; } }
+  $('#mus').addEventListener('click', function () {
+    var bt = this;
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (!AC) { bt.textContent = '♫ ไม่รองรับเสียง'; return; }
+    if (AC.state === 'suspended') AC.resume();
+    if (!mGain) { mGain = AC.createGain(); mGain.connect(AC.destination); }
+    musicOn = !musicOn; bt.classList.toggle('on', musicOn); bt.setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    bt.textContent = '♫ เพลง: ' + (musicOn ? 'เปิด' : 'ปิด');
+    if (musicOn) { mGain.gain.cancelScheduledValues(AC.currentTime); mGain.gain.setValueAtTime(0.0001, AC.currentTime); mGain.gain.exponentialRampToValueAtTime(1, AC.currentTime + 1.2); mNext = AC.currentTime + 0.15; mBar = 0; mSched(); mTimer = setInterval(mSched, 150); }
+    else { clearInterval(mTimer); mGain.gain.cancelScheduledValues(AC.currentTime); mGain.gain.setValueAtTime(mGain.gain.value, AC.currentTime); mGain.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.6); }
+  });
+
+  // ---------- fireworks (letters) ----------
+  var shells = [], sparks = [], fwT = -1;
+  var FWCH = 'HAPPY3YEARSBUA', FWCOL = [[255, 214, 102], [255, 111, 145], [255, 255, 255], [120, 220, 255], [170, 255, 170]];
+  function launchFW() {
+    shells.length = 0; sparks.length = 0; fwT = 0;
+    for (var q = 0; q < 8; q++) shells.push({ x: cols * (0.18 + 0.64 * Math.random()), y: rows - 6, ty: rows * (0.14 + 0.3 * Math.random()), wait: q * 0.6, col: FWCOL[q % FWCOL.length] });
+  }
+  function stepFW(dt) {
+    var j;
+    if (fwT >= 0) { fwT += dt; if (fwT > 8) fwT = -1; }
+    for (j = shells.length - 1; j >= 0; j--) {
+      var sh = shells[j]; if (sh.wait > 0) { sh.wait -= dt; continue; }
+      sh.y -= rows * 0.9 * dt;
+      if (sh.y <= sh.ty) {
+        for (var q = 0; q < 46; q++) { var an = Math.random() * TAU, sp = cols * (0.1 + 0.28 * Math.random()); sparks.push({ x: sh.x, y: sh.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * 0.8, life: 1.1 + Math.random() * 0.8, max: 1.9, ch: FWCH.charCodeAt((Math.random() * FWCH.length) | 0), col: sh.col }); }
+        boomSound(); shells.splice(j, 1);
+      }
+    }
+    for (j = sparks.length - 1; j >= 0; j--) {
+      var p = sparks[j]; p.life -= dt; if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      p.vy += rows * 0.55 * dt; p.vx *= 1 - 0.7 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+  function drawFW() {
+    var j;
+    for (j = 0; j < shells.length; j++) { var sh = shells[j]; if (sh.wait > 0) continue; cell(Math.round(sh.x), Math.round(sh.y), 3e6, 124, 255, 232, 170); cell(Math.round(sh.x), Math.round(sh.y) + 1, 3e6, 46, 200, 170, 110); }
+    for (j = 0; j < sparks.length; j++) { var p = sparks[j], f = Math.min(1, p.life / 0.9); cell(Math.round(p.x), Math.round(p.y), 3e6, p.ch, p.col[0] * f, p.col[1] * f, p.col[2] * f); }
+    if (fwT >= 0.5 && fwT < 7) {
+      var B = 'H A P P Y   3   Y E A R S', bc = Math.floor((cols - B.length) / 2), shown = Math.floor((fwT - 0.5) / 0.07);
+      for (j = 0; j < B.length && j < shown; j++) if (B.charAt(j) !== ' ') cell(bc + j, 2, 4e6, B.charCodeAt(j), 255, 222, 120);
+    }
+  }
+  $('#fw').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(launchFW, 350); });
+
+  // ---------- reasons ----------
+  var rOrder = [], rDone = 0, rBtn = $('#rbtn'), rTxt = $('#rtxt'), rCnt = $('#rcnt');
+  function shuffle(a) { a = a.slice(); for (var q = a.length - 1; q > 0; q--) { var w = Math.floor(Math.random() * (q + 1)), t = a[q]; a[q] = a[w]; a[w] = t; } return a; }
+  function rReset() { rOrder = shuffle(CFG.reasons); rDone = 0; rCnt.textContent = 'เปิดแล้ว 0/' + CFG.reasons.length; }
+  rReset();
+  rBtn.addEventListener('click', function () {
+    if (rDone >= rOrder.length) { rReset(); rTxt.textContent = 'กดปุ่มเพื่อเปิดเหตุผลแรก'; rTxt.classList.remove('pop'); rBtn.textContent = 'สุ่มเหตุผลที่รักเธอ'; return; }
+    rTxt.classList.remove('pop'); void rTxt.offsetWidth;
+    rTxt.textContent = rOrder[rDone++]; rTxt.classList.add('pop');
+    rCnt.textContent = 'เปิดแล้ว ' + rDone + '/' + rOrder.length;
+    tone(SCALE[rDone % 6], 0.35, 'triangle', 0.05);
+    if (rDone >= rOrder.length) { rCnt.textContent = 'เปิดครบแล้ว ยังมีอีกเยอะมาก แต่ตรงนี้ใส่ไม่พอ'; rBtn.textContent = 'อ่านอีกรอบ'; }
+  });
+
+  // ---------- quiz ----------
+  var qi = 0, qs = 0, qAns = false, qbox = $('#quiz');
+  function renderQ() {
+    var n = CFG.quiz.length;
+    if (qi >= n) {
+      var msg = qs === n ? 'เต็ม! บัวรู้จักเนคทะลุปรุโปร่งเลย' : qs >= n - 2 ? 'เกือบเต็มแล้ว รู้จักเนคดีมาก' : 'ยังไม่ผ่านนะ เดี๋ยวเนคเล่าให้ฟังใหม่';
+      qbox.innerHTML = '<p class="qr">' + qs + ' / ' + n + '</p><p class="qm">' + msg + '</p><button type="button" data-act="again">เล่นอีกรอบ</button>'; return;
+    }
+    var Q = CFG.quiz[qi]; qAns = false;
+    qbox.innerHTML = '<p class="qn">ข้อ ' + (qi + 1) + ' / ' + n + '</p><p class="qq">' + esc(Q.q) + '</p><div class="qo">' +
+      Q.o.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="qf" id="qf"></p><button type="button" data-act="next" hidden>' + (qi + 1 >= n ? 'ดูผล' : 'ข้อต่อไป') + '</button>';
+  }
+  qbox.addEventListener('click', function (e) {
+    var bt = e.target.closest('button'); if (!bt) return;
+    var act = bt.getAttribute('data-act');
+    if (act === 'again') { qi = 0; qs = 0; renderQ(); return; }
+    if (act === 'next') { qi++; renderQ(); return; }
+    if (qAns || bt.getAttribute('data-i') === null) return;
+    qAns = true; var Q = CFG.quiz[qi], pick = +bt.getAttribute('data-i'), btns = qbox.querySelectorAll('.qo button');
+    btns[Q.a].classList.add('good');
+    if (pick === Q.a) { qs++; $('#qf').textContent = 'ถูกต้อง!'; tone(880, 0.25, 'triangle', 0.05); tone(1174.7, 0.35, 'triangle', 0.05, 0.1); }
+    else { bt.classList.add('bad'); $('#qf').textContent = 'ไม่ใช่นะ คำตอบคือ ' + Q.o[Q.a]; tone(220, 0.3, 'sine', 0.05); }
+    qbox.querySelector('[data-act="next"]').hidden = false;
+  });
+  renderQ();
+
+  // ---------- scratch cards ----------
+  var scInit = false;
+  function initScratch() {
+    if (scInit) return; scInit = true;
+    var box = $('#scr');
+    box.innerHTML = CFG.coupons.map(function (c) { return '<div class="sc"><div class="in"><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></div><canvas aria-label="ขูดเพื่อเปิดคูปอง"></canvas></div>'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('canvas'), function (c) {
+      var w = c.clientWidth, h = c.clientHeight; if (!w) { scInit = false; return; }
+      c.width = w; c.height = h; var x = c.getContext('2d');
+      var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#8f98a8'); g.addColorStop(0.5, '#c9d0dc'); g.addColorStop(1, '#8a93a3');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(40,50,70,.55)'; x.font = '500 14px "Prompt", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ขูดตรงนี้', w / 2, h / 2);
+      x.globalCompositeOperation = 'destination-out';
+      var down = false, lx = 0, ly = 0;
+      function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+      function dot(p) { x.beginPath(); x.lineWidth = 30; x.lineCap = 'round'; x.moveTo(lx, ly); x.lineTo(p[0], p[1]); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 15, 0, TAU); x.fill(); lx = p[0]; ly = p[1]; }
+      c.addEventListener('pointerdown', function (e) { down = true; var p = pos(e); lx = p[0]; ly = p[1]; try { c.setPointerCapture(e.pointerId); } catch (er) {} dot(p); });
+      c.addEventListener('pointermove', function (e) { if (down) dot(pos(e)); });
+      function end() {
+        if (!down) return; down = false;
+        var d = x.getImageData(0, 0, w, h).data, clear = 0, tot = 0;
+        for (var q = 3; q < d.length; q += 64) { tot++; if (d[q] < 40) clear++; }
+        if (clear / tot > 0.45) { c.classList.add('gone'); tone(988, 0.3, 'triangle', 0.05); tone(1318.5, 0.45, 'triangle', 0.05, 0.1); }
+      }
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    });
+  }
+
+  // ---------- time capsule ----------
+  function renderCapsule(now) {
+    var el = $('#cap'), left = CFG.capsuleAt.getTime() - now, open = left <= 0 || location.hash === '#capsule';
+    var sig = open ? 'o' : 'l' + Math.ceil(left / 864e5);
+    if (el.getAttribute('data-sig') === sig) return; el.setAttribute('data-sig', sig);
+    if (!open) { el.className = 'cap locked'; el.innerHTML = 'กล่องนี้ล็อกอยู่<b>อีก ' + Math.ceil(left / 864e5) + ' วัน</b>เปิดได้วันที่ 25 ธ.ค. 2027 ครบรอบ 4 ปี'; return; }
+    el.className = 'cap';
+    el.innerHTML = CFG.capsule.map(function (m, i) { return '<p' + (i === 0 ? ' class="to"' : '') + '>' + esc(m) + '</p>'; }).join('') + '<p class="from">จาก ' + esc(CFG.from) + ' ปี 2026</p>';
+  }
+
+  // ---------- reply to Nek (db) ----------
+  var rdb = null, rText = $('#rtext'), rSend = $('#rsend'), rCopy = $('#rcopy'), rStat = $('#rstat'), rList = $('#rlist'), canWrite = true;
+  function fmtTime(ms) { var d = new Date(ms); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function showCopyMode(msg) { rCopy.hidden = false; rStat.textContent = msg; }
+  rCopy.addEventListener('click', function () {
+    var v = rText.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { rStat.textContent = 'คัดลอกแล้ว ส่งให้เนคในแชทได้เลย'; }, function () { rText.select(); rStat.textContent = 'เลือกข้อความไว้แล้ว กดคัดลอกเองได้เลย'; });
+    else { rText.select(); rStat.textContent = 'เลือกข้อความไว้แล้ว กดคัดลอกเองได้เลย'; }
+  });
+  rSend.addEventListener('click', function () {
+    var v = rText.value.trim(); if (!v) { rStat.textContent = 'พิมพ์ข้อความก่อนนะ'; return; }
+    if (!rdb || !canWrite) { showCopyMode('ตอนนี้บันทึกในหน้านี้ไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); return; }
+    rSend.disabled = true;
+    rdb.collection('replies').add({ text: v.slice(0, 600), at: Date.now() }).then(function () { rText.value = ''; rStat.textContent = 'ส่งให้เนคแล้ว'; rSend.disabled = false; },
+      function () { canWrite = false; rSend.disabled = false; showCopyMode('บันทึกในหน้านี้ไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); });
+  });
+  if (window.claude && window.claude.use) {
+    window.claude.use('db').then(function (db) {
+      rdb = db;
+      if (!db) { showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); return; }
+      db.collection('replies').orderBy('at', 'desc').limit(30).onSnapshot(function (snap) {
+        rList.innerHTML = '';
+        snap.docs.forEach(function (d) {
+          var v = d.data() || {}, li = document.createElement('li'), tm = document.createElement('time'), tx = document.createElement('span');
+          tm.textContent = typeof v.at === 'number' ? fmtTime(v.at) : ''; tx.textContent = String(v.text || '');
+          li.appendChild(tm); li.appendChild(tx); rList.appendChild(li);
+        });
+      }, function () {});
+    }, function () { showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); });
+  } else showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ');
+
+
+  // ---------- players, together, credits ----------
+  $('#pl').innerHTML = CFG.players.map(function (p, i) {
+    return '<div class="pc p' + (i + 1) + '"><div class="bar"></div><div class="in"><p class="tag">' + esc(p.tag) + '</p><h3>' + esc(p.name) + '</h3><p class="lb">' + esc(p.lb) + '</p><div class="chs">' +
+      p.items.map(function (x) { return '<span class="ch">' + esc(x) + '</span>'; }).join('') + '</div></div></div>';
+  }).join('');
+  function chips(a) { return '<div class="chs">' + a.map(function (x) { return '<span class="ch">' + esc(x) + '</span>'; }).join('') + '</div>'; }
+  $('#co').innerHTML = '<div class="co"><h4>เล่นด้วยกัน · Roblox</h4>' + chips(CFG.roblox) + '<p>' + esc(CFG.momentRoblox) + '</p></div>' +
+    '<div class="co"><h4>ดูด้วยกัน · อนิเมะ</h4>' + chips(CFG.anime) + '<p>' + esc(CFG.momentAnime) + '</p></div>';
+  var crEl = $('#cr');
+  $('#crIn').innerHTML = CFG.credits.map(function (c) { return '<h5>' + esc(c[0]) + '</h5>' + c.slice(1).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join(''); }).join('') +
+    '<p class="big">ตอนต่อไป: ปีที่ 4</p><h5>TO BE CONTINUED</h5>';
+  function playCredits() { crEl.classList.remove('play'); void crEl.offsetWidth; crEl.classList.add('play'); }
+  $('#crAgain').addEventListener('click', playCredits);
+  if ('IntersectionObserver' in window) { var crIo = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { playCredits(); crIo.disconnect(); } }, { threshold: 0.6 }); crIo.observe(crEl); } else playCredits();
+
+  // ---------- VICTORY ----------
+  var vicEl = $('#vic'), vicShown = false;
+  function showVictory() {
+    vicShown = true;
+    var days = Math.max(0, Math.floor((Date.now() - CFG.since.getTime()) / 864e5));
+    var rows = [['อยู่ด้วยกันมาแล้ว', days.toLocaleString('en-US') + ' วัน'], ['อนิเมะที่ดูด้วยกัน', CFG.anime.length + ' เรื่อง'], ['แมพ Roblox ที่ลุยด้วยกัน', CFG.roblox.length + ' แมพ'], ['รอยยิ้มของบัว', 'ไม่จำกัด'], ['ผลการแข่งขัน', 'ชนะด้วยกัน']];
+    $('#vicS').innerHTML = rows.map(function (r, i) { return '<li style="animation-delay:' + (0.5 + i * 0.18).toFixed(2) + 's"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>'; }).join('');
+    vicEl.hidden = false; document.body.style.overflow = 'hidden';
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.5, 'triangle', 0.05, i * 0.14); });
+    tone(1318.5, 1.2, 'sine', 0.04, 0.6);
+    setTimeout(function () { try { $('#vicGo').focus(); } catch (e) {} }, 50);
+  }
+  function hideVictory() { vicEl.hidden = true; document.body.style.overflow = ''; window.scrollTo(0, 0); launchFW(); }
+  $('#vicGo').addEventListener('click', hideVictory);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !vicEl.hidden) hideVictory(); });
+  $('#vicAgain').addEventListener('click', function () { showVictory(); });
+  var lockEl = $('#lock'), secretEl = $('#secret'), isOpen = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clock() {
+    var now = Date.now(), left = CFG.date.getTime() - now, open = left <= 0 || location.hash === '#open';
+    if (open !== isOpen) { var first = isOpen === false && open; isOpen = open; lockEl.hidden = open; secretEl.hidden = !open; if (open && !vicShown) showVictory();
+      if (open) setTimeout(initScratch, 50); }
+    renderCapsule(now);
+    if (!open) {
+      var sec = Math.floor(left / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60;
+      $('#cd').innerHTML = [[d, 'วัน'], [h, 'ชั่วโมง'], [m, 'นาที'], [s2, 'วินาที']].map(function (x) { return '<div><b>' + pad(x[0]) + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    } else {
+      var diff = Math.max(0, Math.floor((now - CFG.since.getTime()) / 1000));
+      $('#live').textContent = Math.floor(diff / 86400).toLocaleString('en-US') + ' วัน ' + pad(Math.floor(diff % 86400 / 3600)) + ':' + pad(Math.floor(diff % 3600 / 60)) + ':' + pad(diff % 60);
+    }
+  }
+  setInterval(clock, 1000); clock(); window.addEventListener('hashchange', clock);
+
+  // ---------- christmas tree scene ----------
+  var scene = 'rose';
+  var TY0 = -1.1, TY1 = 1.2, TOPY = TY1 - 0.1, TIERS = 8, TR = 1.22;
+  var tierY = [], tierR = [], tierNB = [], tierTip = [], tierW = [], tierWsum = 0;
+  (function () {
+    for (var kk = 0; kk < TIERS; kk++) {
+      var fk = kk / TIERS;
+      tierY[kk] = TY0 + 0.3 + Math.pow(fk, 0.92) * (TOPY - TY0 - 0.5);
+      tierR[kk] = 0.16 + (TR - 0.16) * Math.pow(1 - fk, 0.95);
+      tierNB[kk] = 9 + Math.round(5 * (1 - fk));
+      tierTip[kk] = tierY[kk] - 0.3 * tierR[kk];
+      tierWsum += tierNB[kk] * Math.pow(tierR[kk], 1.4); tierW[kk] = tierWsum;
+    }
+  })();
+  function branchY(kk, s) { return tierY[kk] + 0.1 * (1 - s) - 0.3 * tierR[kk] * Math.pow(s, 1.6); }
+  function envR(y) {
+    if (y <= tierTip[0]) return tierR[0];
+    for (var kk = 0; kk < TIERS - 1; kk++) if (y <= tierTip[kk + 1]) { var f = (y - tierTip[kk]) / (tierTip[kk + 1] - tierTip[kk]); return tierR[kk] + (tierR[kk + 1] - tierR[kk]) * f; }
+    var f2 = clamp((y - tierTip[TIERS - 1]) / (TOPY - tierTip[TIERS - 1] + 0.001), 0, 1); return tierR[TIERS - 1] * (1 - f2) + 0.03;
+  }
+  function pickTier() { var r0 = rng() * tierWsum; for (var kk = 0; kk < TIERS; kk++) if (r0 <= tierW[kk]) return kk; return TIERS - 1; }
+
+  var TN = 288000, TX = new Float32Array(TN), TYY = new Float32Array(TN), TZ = new Float32Array(TN), TA = new Float32Array(TN), TCA = new Float32Array(TN), TSA = new Float32Array(TN), TAO = new Float32Array(TN), TSH = new Float32Array(TN), TCH = new Uint16Array(TN), TSN = new Uint8Array(TN);
+  var needleCh = 'YVXAWMNK^<>/\\|vy';
+  (function () {
+    for (var q = 0; q < TN; q++) {
+      var kk = pickTier(), nb = tierNB[kk], bI = (rng() * nb) | 0, phi = (bI + 0.5 * (kk % 2)) / nb * TAU + kk * 0.35 + (rng() - 0.5) * 0.05;
+      var s = Math.sqrt(rng()), w = rng() * 2 - 1;
+      var wd = 0.24 * tierR[kk] * (0.22 + 0.78 * s) * (1 - 0.35 * Math.pow(s, 5));
+      var rho = tierR[kk] * s, lat = w * wd, dx = Math.cos(phi), dz = Math.sin(phi);
+      TX[q] = dx * rho - dz * lat + (rng() - 0.5) * 0.025; TZ[q] = dz * rho + dx * lat + (rng() - 0.5) * 0.025;
+      TYY[q] = branchY(kk, s) - 0.07 * Math.abs(w) * s * tierR[kk] + (rng() - 0.5) * 0.04;
+      TCA[q] = dx; TSA[q] = dz; TAO[q] = 0.6 + 0.4 * s; TSH[q] = 0.8 + rng() * 0.4;
+      TA[q] = 0.7 + (kk / TIERS) * 3.6 + s * 0.7 + rng() * 0.25;
+      TCH[q] = needleCh.charCodeAt((rng() * needleCh.length) | 0); TSN[q] = (rng() < 0.12 && Math.abs(w) < 0.4 && s > 0.3) ? 1 : 0;
+    }
+  })();
+
+  var deco = [], lightsA = [];
+  function dpush(x, y, z, ta, ch, r, g, b, f, rotate) { deco.push({ x: x, y: y, z: z, ta: ta, ch: ch.charCodeAt(0), r: r, g: g, b: b, f: f, ro: rotate }); }
+  var NGIFT = 7;
+  (function () {
+    var q, i3;
+    for (q = 0; q < 20000; q++) { // snowy ground
+      var ga = rng() * TAU, gr = 1.75 * Math.sqrt(rng()), gy = TY0 + 0.07 * Math.pow(1 - gr / 1.75, 1.4) + (rng() - 0.5) * 0.03, gv = 0.8 + rng() * 0.2;
+      dpush(gr * Math.cos(ga), gy, gr * Math.sin(ga), 0.5 + gr * 0.35, '.:*,;'.charAt((rng() * 5) | 0), 226 * gv, 234 * gv, 250 * gv, false, false);
+    }
+    for (q = 0; q < 110; q++) { // trunk
+      var tu = rng(), ta2 = rng() * TAU;
+      dpush(0.09 * Math.cos(ta2), TY0 + 0.02 + tu * 0.4, 0.09 * Math.sin(ta2), 0.4, '|#I!'.charAt((rng() * 4) | 0), 112 + rng() * 40, 74 + rng() * 22, 42 + rng() * 10, false, true);
+    }
+    for (q = 0; q < 420; q++) { // top spike
+      var su = rng(), sa = rng() * TAU, sr = 0.05 * (1 - su);
+      dpush(sr * Math.cos(sa), tierTip[TIERS - 1] + 0.1 + su * (TOPY - tierTip[TIERS - 1]), sr * Math.sin(sa), 4.6, 'Y^|'.charAt((rng() * 3) | 0), 40 + rng() * 40, 130 + rng() * 40, 60, true, true);
+    }
+    var GN = 16000; // golden garland, hanging in swags
+    for (i3 = 0; i3 < GN; i3++) {
+      var u = i3 / GN, gy2 = TOPY - 0.28 - u * (TOPY - 0.28 - (TY0 + 0.55)), ang = u * TAU * 7.5 + 0.3;
+      var swag = -0.06 * Math.sin(((ang / TAU * 3) % 1) * Math.PI), rr = envR(gy2 + swag) * 0.84 + 0.02, g0 = 0.8 + rng() * 0.3;
+      dpush(rr * Math.cos(ang), gy2 + swag, rr * Math.sin(ang), 5.4 + u * 3.4, '=~o*'.charAt((rng() * 4) | 0), 240 * g0, 192 * g0, 84 * g0, true, true);
+    }
+    for (i3 = 0; i3 < 8000; i3++) { // pearl strand
+      var u3 = i3 / 8000, gy3 = TOPY - 0.45 - u3 * (TOPY - 0.45 - (TY0 + 0.7)), ang3 = u3 * TAU * 5.5 + 2.1;
+      var swag3 = -0.05 * Math.sin(((ang3 / TAU * 2.5) % 1) * Math.PI), rr3 = envR(gy3 + swag3) * 0.86 + 0.02;
+      dpush(rr3 * Math.cos(ang3), gy3 + swag3, rr3 * Math.sin(ang3), 6.2 + u3 * 3.2, 'o0'.charAt((rng() * 2) | 0), 236, 238, 248, true, true);
+    }
+    var pal = [[215, 40, 50], [215, 40, 50], [215, 40, 50], [236, 186, 70], [236, 186, 70], [70, 120, 228], [208, 212, 228], [150, 80, 200]];
+    var Lx = -0.35, Ly = 0.7, Lz = 0.62;
+    for (var bI = 0; bI < 66; bI++) { // baubles hanging from branch tips
+      var kk = pickTier(), bnb = tierNB[kk], bb = (rng() * bnb) | 0, phi = (bb + 0.5 * (kk % 2)) / bnb * TAU + kk * 0.35, s = 0.6 + rng() * 0.38;
+      var cx = Math.cos(phi) * tierR[kk] * s, cz = Math.sin(phi) * tierR[kk] * s, cy = branchY(kk, s) - 0.07, c = pal[(rng() * pal.length) | 0], bta = 6.8 + rng() * 3.5;
+      for (q = 0; q < 26; q++) {
+        var dx = rng() - 0.5, dy = rng() - 0.5, dz = rng() - 0.5, dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+        var dot = dx * Lx + dy * Ly + dz * Lz, hi = 0.5 + 0.6 * Math.max(0, dot) + 0.2, spec = dot > 0.88;
+        dpush(cx + dx * 0.058, cy + dy * 0.058, cz + dz * 0.058, bta, spec ? '*' : 'O@0o'.charAt((rng() * 4) | 0), spec ? 255 : c[0] * hi, spec ? 255 : c[1] * hi, spec ? 255 : c[2] * hi, false, true);
+      }
+    }
+    for (i3 = 0; i3 < 300; i3++) { // fairy lights
+      var lk = pickTier(), lnb = tierNB[lk], lb = (rng() * lnb) | 0, lphi = (lb + 0.5 * (lk % 2)) / lnb * TAU + lk * 0.35, ls = 0.3 + rng() * 0.7;
+      lightsA.push({ x: Math.cos(lphi) * tierR[lk] * ls, y: branchY(lk, ls) + 0.02, z: Math.sin(lphi) * tierR[lk] * ls, ta: 8 + rng() * 3.2, ph: rng() * 6.28, cool: rng() < 0.15 });
+    }
+    var boxes = [[-1.0, 0.6, 0.34, 0.28, 0.32, [205, 45, 50], [240, 200, 90]], [-0.55, 1.02, 0.28, 0.24, 0.28, [55, 105, 215], [235, 235, 245]], [0.75, 0.82, 0.36, 0.3, 0.34, [45, 150, 80], [225, 60, 70]],
+      [1.1, 0.2, 0.28, 0.24, 0.28, [225, 225, 235], [215, 50, 60]], [-0.15, 1.15, 0.3, 0.24, 0.3, [205, 45, 50], [240, 200, 90]], [0.3, 1.08, 0.26, 0.34, 0.26, [55, 105, 215], [240, 200, 90]], [-1.2, -0.15, 0.26, 0.22, 0.26, [150, 80, 200], [240, 200, 90]]];
+    boxes.forEach(function (B, bi) {
+      var bx = B[0], bz = B[1], w = B[2], h = B[3], d = B[4], col = B[5], rib = B[6], bt = 12 + bi * 0.45, by = TY0 + 0.05;
+      for (q = 0; q < 240; q++) {
+        var f = (rng() * 6) | 0, a1 = rng(), a2 = rng(), x, y, z, onRib = Math.abs(a1 - 0.5) < 0.09 || Math.abs(a2 - 0.5) < 0.09, sh;
+        if (f < 2) { x = (f ? 0.5 : -0.5) * w; y = (a1 - 0.5) * h; z = (a2 - 0.5) * d; sh = 0.72; }
+        else if (f < 4) { z = (f === 3 ? 0.5 : -0.5) * d; x = (a1 - 0.5) * w; y = (a2 - 0.5) * h; sh = f === 3 ? 0.98 : 0.6; }
+        else { y = (f === 5 ? 0.5 : -0.5) * h; x = (a1 - 0.5) * w; z = (a2 - 0.5) * d; sh = f === 5 ? 1.18 : 0.5; }
+        var cc2 = onRib ? rib : col, edge = (Math.abs(a1 - 0.5) > 0.46 || Math.abs(a2 - 0.5) > 0.46) ? 0.7 : 1;
+        dpush(bx + x, by + h / 2 + y, bz + z, bt, onRib ? '+#'.charAt((rng() * 2) | 0) : '#%H@'.charAt((rng() * 4) | 0), cc2[0] * sh * edge, cc2[1] * sh * edge, cc2[2] * sh * edge, false, true);
+      }
+      for (q = 0; q < 28; q++) { // bow
+        var ba2 = rng() * TAU, side = q % 2 ? 1 : -1;
+        dpush(bx + side * 0.06 + Math.cos(ba2) * 0.05, by + h + 0.04 + Math.abs(Math.sin(ba2)) * 0.05, bz + Math.sin(ba2) * 0.03, bt + 0.2, 'oO'.charAt(q % 3 ? 0 : 1), rib[0], rib[1], rib[2], false, true);
+      }
+    });
+  })();
+  var flakes = [];
+  (function () { for (var q = 0; q < 260; q++) { var d3 = rng() * 2 - 1; flakes.push({ x: rng(), y: rng(), sp: (0.03 + 0.08 * rng()) * (1 + d3 * 0.4), dr: rng() * 6.28, ch: (d3 > 0.35 ? '*' : '.·+.').charCodeAt(d3 > 0.35 ? 0 : (rng() * 4) | 0), d: d3 * 1.3, v: 150 + rng() * 105 }); } })();
+  function starFlash(t) { return t < 10.6 ? 0 : t < 11.2 ? (t - 10.6) / 0.6 : 0.28 + 0.72 * Math.exp(-(t - 11.2) * 1.1); }
+  function drawTree(t, dt) {
+    var ROT = t * 0.28, cR = Math.cos(ROT), sR = Math.sin(ROT), j, lights = 0, gifts = 0;
+    for (j = 0; j < TN; j += pstep) {
+      var ta = TA[j]; if (t < ta) continue;
+      var x = TX[j] * cR + TZ[j] * sR, z = -TX[j] * sR + TZ[j] * cR;
+      var nx = TCA[j] * cR + TSA[j] * sR, nz = -TCA[j] * sR + TSA[j] * cR;
+      var sh = TSH[j] * TAO[j] * (0.86 + 0.4 * (-0.3 * nx + 0.6 * nz)), r, g, b;
+      if (TSN[j]) { r = 226 * TAO[j] + 20; g = 234 * TAO[j] + 18; b = 248 * TAO[j] + 8; } else { r = 22 + 40 * sh; g = 80 + 92 * sh; b = 38 + 32 * sh; }
+      var age = t - ta; if (age < 1.2) { var w = (1 - age / 1.2) * 0.92; r += (245 - r) * w; g += (250 - g) * w; b += (245 - b) * w; }
+      put(x, TYY[j], z, TCH[j], r, g, b);
+    }
+    for (j = 0; j < deco.length; j++) {
+      var d = deco[j]; if (t < d.ta) continue;
+      var dx = d.ro ? d.x * cR + d.z * sR : d.x, dz = d.ro ? -d.x * sR + d.z * cR : d.z, r2 = d.r, g2 = d.g, b2 = d.b;
+      if (d.f) { var w2 = Math.max(0, 1 - (t - d.ta) / 0.9) * 0.9; r2 += (250 - r2) * w2; g2 += (250 - g2) * w2; b2 += (230 - b2) * w2; }
+      put(dx, d.y, dz + 0.02, d.ch, r2, g2, b2);
+    }
+    for (j = 0; j < NGIFT; j++) if (t >= 12 + j * 0.45) gifts++;
+    for (j = 0; j < lightsA.length; j++) {
+      var L = lightsA[j]; if (t < L.ta) continue; lights++;
+      var gl = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 3 + L.ph)), lx = L.x * cR + L.z * sR, lz = -L.x * sR + L.z * cR;
+      var lr = L.cool ? 150 : 255, lg = L.cool ? 205 : 214, lb = L.cool ? 255 : 130;
+      proj(lx, L.y, lz + 0.05); var c0 = PCc, r0 = PRr, d0 = PD;
+      cell(c0, r0, d0, gl > 0.65 ? 42 : 46, lr * gl, lg * gl, lb * gl);
+      if (gl > 0.5) { var hv = gl * 0.4; cell(c0 - 1, r0, d0 - 0.02, 46, lr * hv, lg * hv, lb * hv); cell(c0 + 1, r0, d0 - 0.02, 46, lr * hv, lg * hv, lb * hv); cell(c0, r0 - 1, d0 - 0.02, 46, lr * hv, lg * hv, lb * hv); cell(c0, r0 + 1, d0 - 0.02, 46, lr * hv, lg * hv, lb * hv); }
+    }
+    if (t >= 10.6) { // star + rays
+      var fl = starFlash(t) * (0.92 + 0.08 * Math.sin(t * 5)), sy = TY1 + 0.24;
+      var SR = 0.3;
+      for (j = 0; j < 1400; j++) {
+        var aa = j * 2.39996, th = aa - 1.5708, ed = SR * (0.46 + 0.54 * Math.pow(Math.abs(Math.cos(2.5 * th)), 1.5)), uu = Math.sqrt((j + 0.5) / 1400), rho = uu * ed;
+        var facet = 0.82 + 0.28 * Math.sin(5 * th + 1.0), heat = Math.pow(1 - uu, 1.3), cr0 = 255, cg0 = (195 + 60 * heat) * facet, cb0 = (60 + 170 * heat) * facet;
+        var tw2 = 0.85 + 0.15 * Math.sin(t * 6 + j);
+        put(rho * Math.cos(aa), sy + rho * Math.sin(aa), 0.5 + uu * 0.1, '@#%&*8$'.charCodeAt(j % 7), cr0 * (0.7 + 0.3 * fl) * tw2, cg0 * (0.6 + 0.4 * fl), cb0 * (0.5 + 0.5 * fl));
+      }
+      for (j = 0; j < 220; j++) {
+        var th2 = j / 220 * TAU, ed2 = SR * (0.46 + 0.54 * Math.pow(Math.abs(Math.cos(2.5 * th2)), 1.5)), bl = 0.75 + 0.25 * Math.sin(t * 4 + j * 0.4);
+        put(ed2 * Math.cos(th2 + 1.5708), sy + ed2 * Math.sin(th2 + 1.5708), 0.7, '#+*'.charCodeAt(j % 3), 255 * bl, 238 * bl, 160 * bl);
+      }
+      for (j = 0; j < 40; j++) { var ja = j * 0.6283 * 1.7 + t * 0.4, jr = SR * 0.5 * (0.2 + (j % 5) * 0.2); put(jr * Math.cos(ja), sy + jr * Math.sin(ja), 0.8, 42, 255, 255, 235); }
+      var rays = '-/|\\-/|\\', RA = [0, 0.7854, 1.5708, 2.3562, 3.1416, 3.927, 4.7124, 5.4978];
+      for (j = 0; j < 8; j++) {
+        var len = (0.34 + 0.6 * fl) * (j % 2 ? 0.7 : 1), steps = Math.floor(len / 0.03);
+        for (var st = 3; st < steps; st++) { var f2 = 1 - st / steps; put(Math.cos(RA[j]) * st * 0.03, sy + Math.sin(RA[j]) * st * 0.03, 0.5, rays.charCodeAt(j), 255 * (0.5 + 0.5 * f2), 225 * (0.45 + 0.55 * f2), 150 * f2 + 55); }
+      }
+      for (j = 0; j < 24; j++) { var ha = j / 24 * TAU, hr = 0.4 + 0.2 * fl; put(Math.cos(ha) * hr, sy + Math.sin(ha) * hr, 0.4, 46, 255 * 0.45 * fl + 30, 220 * 0.4 * fl + 24, 140 * 0.3 * fl + 18); }
+    }
+    for (j = 0; j < flakes.length; j++) {
+      var F = flakes[j], fy = (F.y + F.sp * t) % 1, fx = F.x + 0.025 * Math.sin(t * 0.8 + F.dr);
+      cell(Math.floor(fx * cols), Math.floor(fy * rows), F.d, F.ch, F.v, F.v, Math.min(255, F.v + 20));
+    }
+    var sp = (t % 6) / 0.9; // shooting star
+    if (sp < 1 && t > 2) for (j = 0; j < 14; j++) { var tt = sp - j * 0.02; if (tt < 0) break; var fv = 1 - j / 14; cell(Math.floor((0.9 - 0.6 * tt) * cols), Math.floor((0.06 + 0.3 * tt) * rows), -5e5, j ? 46 : 42, 255 * fv, 240 * fv, 200 * fv); }
+    return { lights: lights, gifts: gifts, deg: ROT * 180 / Math.PI };
+  }
+  var TMSG = 'M E R R Y   C H R I S T M A S   2 0 2 6', TSUB = '3   Y E A R S';
+  var caps = [];
+  function drawTreeText(t) {
+    var shown = Math.floor((t - 14.4) / 0.11);
+    if (shown > 0) caps.push({ txt: TMSG.slice(0, shown), y: 0.915, px: 12, pal: true, a: 1 });
+    if (t >= 18.6) caps.push({ txt: TSUB, y: 0.96, px: 11, c: [225, 187, 122], a: clamp((t - 18.6) / 1.5, 0, 1) });
+  }
+
+  // ---------- frame ----------
+  var TEXT = 'F O R   B U A', HEART = '<3';
+  var HVa = [], MDa = [], LTa = [], EL = [0, 0, 0, 0, 0, 0];
+  (function () { var q; for (q = 0; q < HVc.length; q++) HVa.push(HVc.charCodeAt(q)); for (q = 0; q < MDc.length; q++) MDa.push(MDc.charCodeAt(q)); for (q = 0; q < LTc.length; q++) LTa.push(LTc.charCodeAt(q)); })();
+  function drawRose(t) {
+    var j, open = 0;
+    for (j = 0; j < stat.length; j++) {
+      var p = stat[j]; if (t < p.ta) continue;
+      var r = p.r, g = p.g, b = p.b;
+      if (p.f) { var w = Math.max(0, 1 - (t - p.ta) / 1.6) * 0.9; r += (240 - r) * w; g += (245 - g) * w; b += (240 - b) * w; }
+      put(p.x, p.y, p.z, p.ch, r, g, b);
+    }
+    for (k = 0; k < NR; k++) {
+      var R = roses[k]; if (t < R.os) R.snd = false; else if (!R.snd && t - R.os < 0.6) { R.snd = true; bloomSound(k); }
+      if (t < R.bud) continue;
+      var gr = Math.min(1, (t - R.bud) / 0.9); gr = gr * gr * (3 - 2 * gr);
+      var o = clamp((t - R.os) / 1.8, 0, 1); if (o > 0.7) open++;
+      var l;
+      for (l = 0; l < LAYERS; l++) { var el = clamp(o * 1.7 - 0.11 * l, 0, 1); EL[l] = el * el * (3 - 2 * el); }
+      var sc = R.r * (0.28 + 0.72 * gr), lit = R.lit, tint = R.tint, tb = 2 - tint;
+      var cx = R.c[0], cy = R.c[1], cz = R.c[2], ax = R.a[0], ay = R.a[1], az = R.a[2], nx = R.n[0], ny = R.n[1], nz = R.n[2], bx = R.b[0], by = R.b[1], bz = R.b[2];
+      for (j = R.s; j < R.e; j += pstep) {
+        l = PL[j]; var e = EL[l], a = PA[j], Rl = 1 - 0.13 * l, sy = PSY[j];
+        var rhoO = sc * Rl * (0.2 + 0.8 * a) * (1 - 0.16 * PBB[j]);
+        var yO = sc * ((0.05 * l + 0.28 * sy) * (1 - 0.1 * l) + PRI[j]);
+        var rhoB = rhoO * 0.46, yB = sc * (0.5 * sy + 0.09 * l);
+        var rho = rhoB + (rhoO - rhoB) * e, yy = yB + (yO - yB) * e, pc = PTC[j] * rho, ps = PTS[j] * rho;
+        var wx = cx + ax * pc + bx * ps + nx * yy, wy = cy + ay * pc + by * ps + ny * yy, wz = cz + az * pc + bz * ps + nz * yy;
+        var or = PCR[j] * lit * tint, og = PCG[j] * lit, ob = PCB[j] * lit * tb;
+        var m = clamp(e * 1.5 - 0.1, 0, 1), br, bg, bbl, shv = 0.8 + 0.4 * (PCI[j] / 255);
+        if (l < 2) { br = 55 + 30 * shv; bg = 140 + 30 * shv; bbl = 70; } else { br = or * 0.8; bg = og * 0.8; bbl = ob * 0.8; }
+        var r2 = br + (or - br) * m, g2 = bg + (og - bg) * m, b2 = bbl + (ob - bbl) * m, ch;
+        var lum = r2 * 0.3 + g2 * 0.5 + b2 * 0.2;
+        if (PGL[j] && e > 0.6 && Math.sin(t * 3 + PGL[j]) > 0.86) { r2 = 255; g2 = 250; b2 = 245; ch = 42; }
+        else { var ci = PCI[j]; ch = lum < 70 ? HVa[ci % HVa.length] : lum < 140 ? MDa[ci % MDa.length] : LTa[ci % LTa.length]; }
+        put(wx, wy, wz, ch, r2, g2, b2);
+      }
+    }
+    return open;
+  }
+  var lastHud = 0;
+  function frame(t, dt) {
+    var n = cols * rows, i2, j, open = 0, tinfo = null;
+    zb.fill(-1e9); cc.fill(0); caps.length = 0;
+    gam = clamp(t / 0.8, 0, 1) * ((scene === 'rose' && !userPicked) ? clamp((26.8 - t) / 0.8, 0, 1) : 1);
+    if (scene === 'tree') tinfo = drawTree(t, dt); else open = drawRose(t);
+
+    // petals and hearts
+    var target = scene === 'tree' || t < 15 ? 0 : Math.min(18, Math.floor((t - 15) * 3));
+    while (petals.length < target) spawnPetal(t);
+    for (j = petals.length - 1; j >= 0; j--) {
+      var P = petals[j];
+      if (dt > 0) { if (P.up) { P.y += P.up * dt; P.up *= Math.max(0, 1 - 2.2 * dt); } P.y -= P.vy * dt; P.x += (Math.sin(t * 1.6 + P.ph) * 0.18 + P.vx) * dt; P.z += Math.cos(t * 1.3 + P.ph) * 0.06 * dt; }
+      if (P.y < -1.7) { petals.splice(j, 1); continue; }
+      var ch = P.h ? 0x2665 : petalCh.charCodeAt(((t * 2 + P.ph) | 0) % petalCh.length);
+      put(P.x, P.y, P.z + 0.15, ch, 215 + 30 * P.cl, 70 + 60 * P.cl, 95 + 40 * P.cl);
+    }
+
+    var letters = 0; for (i2 = 0; i2 < n; i2++) if (cc[i2]) letters++;
+
+    if (dt > 0) stepFW(dt); drawFW();
+
+    if (scene === 'tree') drawTreeText(t);
+    else {
+      var shown = Math.floor((t - 12.8) / 0.22);
+      var tx = TEXT.slice(0, Math.max(0, shown));
+      if (tx) caps.push({ txt: tx + (t >= 15 ? '  <3' : ''), y: 0.915, px: 13, c: [240, 240, 246], heart: t >= 15, a: 1 });
+      if (t >= 16.2) caps.push({ txt: '3 Y E A R S  \u00b7  2 5 . 1 2 . 2 0 2 6', y: 0.96, px: 11, c: [225, 187, 122], a: clamp((t - 16.2) / 1.5, 0, 1) });
+    }
+
+    for (j = 0; j < stars.length; j++) { // stars (fill only empty cells)
+      var st = stars[j], tw = 0.5 + 0.5 * Math.sin(t * 1.4 + st.p), v = 40 + 70 * tw;
+      cell(Math.floor(st.x * cols), Math.floor(st.y * rows), -1e6, st.c.charCodeAt(0), v * 0.8, v * 0.9, v * 1.2);
+    }
+
+    blit();
+
+    var nowMs = performance.now();
+    if (nowMs - lastHud > 90 || dt === 0) {
+      lastHud = nowMs;
+      $('#timer').textContent = 't ' + (t < 10 ? '0' : '') + t.toFixed(2) + 's';
+      var pct = Math.min(1, t / 5.17) * 100, st2 = $('#stats'), ltr = letters.toLocaleString('en-US');
+      if (scene === 'tree') st2.innerHTML = '<b>3 years together</b><br>' + (t < 6 ? 'growing ' + (Math.min(1, t / 5.5) * 100).toFixed(1) + '%' : 'lights ' + tinfo.lights + ' &nbsp; gifts ' + tinfo.gifts + '/' + NGIFT) + '<br>rotation ' + tinfo.deg.toFixed(2) + '° &nbsp; letters ' + ltr + (t >= 17 ? '<br><span class="hint">แตะที่ต้นไม้ได้นะ</span>' : '');
+      else st2.innerHTML = '<b>3 years together</b><br>' + (t < 5.2 ? 'growing ' + pct.toFixed(1) + '%' : 'roses open ' + open + '/' + NR + ' &nbsp; petals falling ' + petals.length) + '<br>letters ' + ltr + (t >= 17 ? '<br><span class="hint">แตะที่ช่อดอกไม้ได้นะ</span>' : '');
+    }
+    renderCode(t);
+  }
+
+  // ---------- clock ----------
+  var T = 0, last = 0, acc = 0, started = false, slow = 0;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!last) last = now;
+    var d = Math.min(0.1, (now - last) / 1000); last = now; acc += d;
+    var dt = acc; acc = 0;
+    if (d > 0.026) slow++; else if (slow > 0) slow--;
+    if (slow > 30) { slow = 0; if (pstep < 4) pstep++; else if (cellCss < 3.2) { cellCss += 0.4; size(); } }
+    if (!reduce || T < 20) T += dt;
+    if (scene === 'rose' && !userPicked && T >= 26) setScene('tree');
+    frame(T, dt);
+  }
+  var userPicked = false;
+  function setScene(sc) {
+    scene = sc; T = 0; acc = 0; petals.length = 0; shells.length = 0; sparks.length = 0; fwT = -1; lastTyped = -1;
+    roses.forEach(function (R) { R.snd = false; });
+    $('#fname').textContent = sc === 'tree' ? 'christmas.js' : 'roses.js';
+    $('#tabR').classList.toggle('on', sc === 'rose'); $('#tabT').classList.toggle('on', sc === 'tree');
+    $('#tabR').setAttribute('aria-pressed', sc === 'rose' ? 'true' : 'false'); $('#tabT').setAttribute('aria-pressed', sc === 'tree' ? 'true' : 'false');
+  }
+  $('#tabR').addEventListener('click', function () { userPicked = true; setScene('rose'); });
+  $('#tabT').addEventListener('click', function () { userPicked = true; setScene('tree'); });
+  function restart() { userPicked = false; setScene('rose'); }
+  window.__go = function (sc, t) { userPicked = true; setScene(sc); T = t; frame(t, 0); };
+  $('#replay').addEventListener('click', restart);
+  window.__seek = function (t) { petals.length = 0; T = t; var s = 0; while (s < t) { var d = Math.min(0.2, t - s); s += d; if (s > 15) { frame(s, d); } } frame(t, 0); };
+
+  function start() {
+    if (started) return; started = true;
+    size();
+    if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(cv); else window.addEventListener('resize', size);
+    if (reduce) { T = 20; }
+    requestAnimationFrame(tick);
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.race([document.fonts.load('500 10px "JetBrains Mono"'), new Promise(function (r) { setTimeout(r, 1200); })]).then(start, start);
+  } else start();
+})();
+</script>
+</body>
+</html>
