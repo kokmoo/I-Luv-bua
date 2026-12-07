@@ -1,0 +1,868 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3 Years of Roses</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Prompt:wght@300;400;500&display=swap">
+<style>
+/* Layout: one phone-shaped column. Letter-drawn bouquet on top, the code that "writes" it below, a note at the end. Single dark look on purpose. */
+:root {
+  --bg: #05070c;
+  --panel: #0a0f19;
+  --line: #161e30;
+  --ink: #e4e9f4;
+  --mute: #6f7b96;
+  --rose: #e8506a;
+  --leaf: #55ad66;
+  --gold: #e8c46f;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --thai: "Prompt", "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--thai);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chip { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--mute); }
+.count { font-size: 13px; color: var(--gold); }
+.stage { background: radial-gradient(120% 80% at 50% 38%, #0b1020 0%, var(--bg) 70%); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; position: relative; }
+#cv { display: block; width: 100%; aspect-ratio: 100 / 115; max-width: 100%; }
+.timer { position: absolute; top: 10px; right: 12px; font-family: var(--mono); font-size: 11px; color: #ff6b6b; }
+.timer::before { content: "\25CF"; margin-right: 6px; font-size: 9px; vertical-align: 1px; }
+.stats { font-family: var(--mono); font-size: 11px; line-height: 1.55; color: #8b97b3; padding: 10px 12px 12px; border-top: 1px solid var(--line); min-height: 64px; }
+.stats b { color: var(--ink); font-weight: 500; }
+.code { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.code-head { display: flex; justify-content: space-between; padding: 8px 12px; font-family: var(--mono); font-size: 11px; color: #9aa6c2; border-bottom: 1px solid var(--line); }
+.code-head span:last-child { color: #7ee0a0; }
+.code-head span:last-child::before { content: "\25CF "; font-size: 9px; color: #f2c14e; }
+#code { font-family: var(--mono); font-size: 10.5px; line-height: 18px; height: 270px; overflow: hidden; padding: 6px 0; }
+.ln { display: flex; white-space: pre; height: 18px; }
+.ln.cur { background: #101a2e; }
+.ln > em { flex: 0 0 34px; text-align: right; padding-right: 12px; font-style: normal; color: #36425c; }
+.ln > span { min-width: 0; overflow: hidden; color: #cdd5e6; }
+.ln i { font-style: normal; }
+.ln i.c { color: #55637f; font-style: italic; }
+.ln i.k { color: #ff7ab0; }
+.ln i.s { color: #8fdc8f; }
+.ln i.n { color: #f6a65c; }
+.ln i.f { color: #7cb8ff; }
+.caret { display: inline-block; width: 6px; height: 12px; vertical-align: -2px; background: #9fc2ff; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.note { border: 1px solid var(--line); border-radius: 6px; padding: 22px 20px 24px; background: linear-gradient(180deg, #0c1120, var(--panel)); opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease, transform 1.2s ease; }
+.note.show { opacity: 1; transform: none; }
+.note h1 { margin: 0 0 2px; font-weight: 500; font-size: 24px; color: var(--ink); text-wrap: balance; }
+.note .date { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--rose); margin: 0 0 14px; }
+.note p { margin: 0 0 10px; color: #c3cce0; font-weight: 300; text-wrap: pretty; }
+.note .since { font-family: var(--mono); font-size: 11px; color: var(--mute); margin: 14px 0 0; }
+button { font-family: var(--thai); font-size: 14px; color: var(--ink); background: transparent; border: 1px solid #26314a; border-radius: 4px; padding: 10px 16px; cursor: pointer; align-self: center; }
+button:hover { border-color: var(--rose); color: #fff; }
+button:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+.lock { border: 1px solid var(--line); border-radius: 6px; padding: 22px 16px; text-align: center; background: linear-gradient(180deg, #0c1120, var(--panel)); }
+.lock-k { margin: 0 0 14px; color: var(--gold); font-weight: 400; }
+.lock-s { margin: 14px 0 0; color: var(--mute); font-size: 13px; font-weight: 300; }
+.cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; margin: 0 auto; }
+.cd div { border: 1px solid var(--line); border-radius: 4px; padding: 10px 0 8px; background: #080c15; }
+.cd b { display: block; font-family: var(--mono); font-weight: 500; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cd span { font-size: 11px; color: var(--mute); }
+.secret { display: flex; flex-direction: column; gap: 26px; }
+.secret h2 { margin: 0 0 14px; font-weight: 500; font-size: 19px; color: var(--ink); }
+.live { text-align: center; padding: 6px 0; }
+.live .k { margin: 0; font-size: 13px; color: var(--mute); font-weight: 300; }
+.live .big { margin: 4px 0; font-family: var(--mono); font-size: 20px; color: var(--rose); font-variant-numeric: tabular-nums; }
+.env { position: relative; width: 100%; padding: 30px 16px 22px; font-size: 15px; background: linear-gradient(180deg, #121a2e, #0c1220); border: 1px solid #2a3652; border-radius: 6px; color: var(--ink); overflow: hidden; }
+.env .flap { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(135deg, transparent 49%, #2a3652 50%) left / 50% 100% no-repeat, linear-gradient(225deg, transparent 49%, #2a3652 50%) right / 50% 100% no-repeat; opacity: .9; }
+.env:hover { border-color: var(--rose); }
+#letter { border: 1px solid var(--line); border-radius: 6px; padding: 22px 20px 24px; background: linear-gradient(180deg, #0c1120, var(--panel)); animation: rise .9s ease both; }
+#letter p { margin: 0 0 12px; color: #cdd5e8; font-weight: 300; text-wrap: pretty; }
+#letter p.to { color: var(--ink); font-weight: 500; font-size: 18px; }
+#letter p.from { margin: 16px 0 0; text-align: right; color: var(--rose); font-weight: 400; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tl { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 1px dashed #2a3652; display: flex; flex-direction: column; gap: 26px; }
+.tl li { position: relative; min-width: 0; }
+.tl li::before { content: ""; position: absolute; left: -24px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 3px var(--bg); }
+.tl .when { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--gold); margin: 0; }
+.tl h3 { margin: 2px 0 4px; font-size: 16px; font-weight: 500; }
+.tl p { margin: 0; font-size: 14px; color: #b7c1d8; font-weight: 300; text-wrap: pretty; }
+.pol { margin: 12px 0 0; background: #f2efe9; padding: 8px 8px 10px; width: min(78%, 270px); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); transform: rotate(-1.6deg); }
+.tl li:nth-child(even) .pol { transform: rotate(1.8deg); margin-left: auto; margin-right: 6%; }
+.pol img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: cover; object-position: top; background: #222; }
+.pol.strip { width: min(62%, 210px); padding: 6px; background: #0b0b0b; }
+.pol.strip img { max-height: none; object-fit: contain; }
+.pol figcaption { color: #3b3a38; font-size: 12px; text-align: center; margin-top: 7px; font-weight: 400; }
+.pol.strip figcaption { color: #d9c88f; }
+.prom { display: flex; flex-direction: column; gap: 10px; }
+.prom button { text-align: left; align-self: stretch; padding: 14px 16px; border-radius: 6px; background: var(--panel); border-color: var(--line); line-height: 1.5; }
+.prom button .n { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--mute); display: block; }
+.prom button.on { border-color: var(--rose); background: #14101a; }
+.prom button.on .n { color: var(--rose); }
+.song { align-self: center; color: var(--gold); text-decoration: none; border-bottom: 1px solid #5a4b25; padding: 2px 0; font-size: 14px; text-align: center; }
+.song:hover { color: #fff; }
+.hint { color: var(--mute); }
+#cv { cursor: pointer; }
+
+.snd { position: absolute; top: 8px; left: 10px; padding: 3px 8px; font-family: var(--mono); font-size: 10.5px; color: var(--mute); border-color: #1f2940; background: rgba(5, 7, 12, .6); }
+.snd.on { color: var(--gold); border-color: #5a4b25; }
+.fw { align-self: center; }
+.tk { display: flex; margin: 12px 0 0; max-width: 300px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); transform: rotate(-1.2deg); }
+.tk-main { flex: 1; min-width: 0; background: #efe3c6; color: #2d2616; padding: 10px 12px; border-radius: 6px 0 0 6px; display: flex; flex-direction: column; gap: 1px; background-image: radial-gradient(circle at 0 50%, var(--bg) 6px, transparent 7px); }
+.tk-main b { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.tk-main span { font-size: 12px; }
+.tk-k { font-family: var(--mono); font-size: 10px !important; letter-spacing: .14em; color: #8a6d2a; }
+.tk-stub { width: 66px; background: #e4d3a8; color: #2d2616; border-radius: 0 6px 6px 0; border-left: 2px dashed #b79c5a; display: flex; flex-direction: column; align-items: center; justify-content: center; background-image: radial-gradient(circle at 100% 50%, var(--bg) 6px, transparent 7px); }
+.tk-stub span { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; }
+.tk-stub b { font-size: 26px; font-weight: 500; line-height: 1; }
+.rs { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.rt { margin: 0; min-height: 64px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--ink); text-wrap: balance; width: 100%; padding: 10px 12px; border: 1px dashed #2a3652; border-radius: 6px; }
+.rt.pop { animation: rise .6s ease both; color: #ffb3c0; }
+.rc { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.qn { margin: 0; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+.qq { margin: 4px 0 12px; font-size: 17px; font-weight: 500; text-wrap: balance; }
+.qo { display: flex; flex-direction: column; gap: 8px; }
+.qo button { align-self: stretch; width: 100%; text-align: left; background: var(--panel); border-color: var(--line); }
+.qo button.good { border-color: #4fbf7a; background: #0f1f17; }
+.qo button.bad { border-color: #d9546b; background: #231017; }
+.qf { margin: 12px 0 8px; min-height: 22px; color: #cdd5e8; font-weight: 300; }
+.qr { margin: 0; font-family: var(--mono); font-size: 34px; color: var(--rose); text-align: center; }
+.qm { margin: 6px 0 14px; text-align: center; color: #cdd5e8; font-weight: 300; }
+#quiz { border: 1px solid var(--line); border-radius: 6px; padding: 18px 16px; background: var(--panel); }
+#quiz > button { display: block; margin: 4px auto 0; }
+.scr { display: flex; flex-direction: column; gap: 12px; }
+.sc { position: relative; height: 92px; border-radius: 6px; overflow: hidden; border: 1px solid #5a4b25; background: #1a1409; }
+.sc .in { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 8px 14px; gap: 2px; }
+.sc .in b { font-weight: 500; color: var(--gold); font-size: 16px; }
+.sc .in span { font-size: 12px; color: #c9bb93; font-weight: 300; }
+.sc canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .7s ease; }
+.sc canvas.gone { opacity: 0; pointer-events: none; }
+.cap { border: 1px solid var(--line); border-radius: 6px; padding: 20px 18px; background: var(--panel); }
+.cap.locked { text-align: center; border-style: dashed; color: var(--mute); }
+.cap.locked b { display: block; font-family: var(--mono); font-size: 22px; color: var(--gold); margin: 4px 0; }
+.cap p { margin: 0 0 10px; color: #cdd5e8; font-weight: 300; text-wrap: pretty; }
+.cap p.to { color: var(--ink); font-weight: 500; font-size: 17px; }
+.cap p.from { text-align: right; color: var(--rose); margin: 14px 0 0; }
+.sm { margin: 0 0 10px; font-size: 13px; color: var(--mute); font-weight: 300; }
+textarea { width: 100%; resize: vertical; font-family: var(--thai); font-size: 15px; color: var(--ink); background: #080c15; border: 1px solid #26314a; border-radius: 6px; padding: 12px; min-height: 92px; }
+textarea:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; }
+.row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.rl { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rl li { border-left: 2px solid var(--rose); padding: 4px 0 4px 12px; color: #cdd5e8; font-weight: 300; overflow-wrap: anywhere; }
+.rl time { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--mute); }
+</style>
+
+<main class="wrap">
+  <header class="top">
+    <span class="chip" id="chip">3 YEARS · 25.12.2026</span>
+    <span class="count" id="count"></span>
+  </header>
+  <section class="stage" aria-label="ช่อกุหลาบที่ค่อยๆ ถูกวาดด้วยตัวอักษร">
+    <canvas id="cv" role="img" aria-label="ช่อกุหลาบ 19 ดอก วาดจากตัวอักษร พร้อมข้อความ FOR YOU"></canvas>
+    <div class="timer" id="timer">t 00.00s</div>
+    <button class="snd" id="snd" type="button" aria-pressed="false">♪ เสียง: ปิด</button>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section class="code" aria-hidden="true">
+    <div class="code-head"><span>roses.js</span><span>running &nbsp;30 fps</span></div>
+    <div id="code"></div>
+  </section>
+  <section class="lock" id="lock">
+    <p class="lock-k">ของขวัญจากเนคจะเปิดวันที่ 25 ธ.ค. 2026</p>
+    <div class="cd" id="cd" aria-live="off"></div>
+    <p class="lock-s">มีจดหมาย รูปของเรา และคำสัญญารออยู่ข้างใน</p>
+  </section>
+  <div class="secret" id="secret" hidden>
+    <section class="live">
+      <p class="k">เราอยู่ด้วยกันมาแล้ว</p>
+      <p class="big" id="live"></p>
+      <p class="k">นับตั้งแต่ 25 ธ.ค. 2023</p>
+    </section>
+    <button class="fw" id="fw" type="button">ยิงพลุอีกครั้ง</button>
+    <section class="letter">
+      <button class="env" id="env" type="button"><span class="flap"></span>แตะเพื่อเปิดจดหมาย</button>
+      <article id="letter" hidden></article>
+    </section>
+    <section>
+      <h2>3 ปีของเรา</h2>
+      <ol class="tl" id="tl"></ol>
+    </section>
+    <section>
+      <h2>เหตุผลที่รักเธอ</h2>
+      <div class="rs">
+        <p class="rt" id="rtxt">กดปุ่มเพื่อเปิดเหตุผลแรก</p>
+        <button id="rbtn" type="button">สุ่มเหตุผลที่รักเธอ</button>
+        <p class="rc" id="rcnt"></p>
+      </div>
+    </section>
+    <section>
+      <h2>บัวรู้จักเนคแค่ไหน</h2>
+      <div id="quiz"></div>
+    </section>
+    <section>
+      <h2>การ์ดขูด</h2>
+      <p class="sm">ใช้นิ้วขูดตรงสีเงิน</p>
+      <div class="scr" id="scr"></div>
+    </section>
+    <section>
+      <h2>คำสัญญาปีที่ 4</h2>
+      <div class="prom" id="prom"></div>
+    </section>
+    <section>
+      <h2>กล่องเวลา</h2>
+      <div id="cap"></div>
+    </section>
+    <section>
+      <h2>ตอบกลับเนค</h2>
+      <p class="sm" id="rhint">พิมพ์อะไรถึงเนคก็ได้ ข้อความจะถูกเก็บไว้ในหน้านี้</p>
+      <textarea id="rtext" maxlength="600" placeholder="พิมพ์ถึงเนคตรงนี้..." aria-label="ข้อความถึงเนค"></textarea>
+      <div class="row"><button id="rsend" type="button">ส่งให้เนค</button><button id="rcopy" type="button" hidden>คัดลอกข้อความ</button></div>
+      <p class="sm" id="rstat" style="margin-top:10px"></p>
+      <ul class="rl" id="rlist"></ul>
+    </section>
+    <a class="song" id="song" href="https://www.youtube.com/results?search_query=%E0%B9%80%E0%B8%88%E0%B8%B4%E0%B8%94%E0%B8%88%E0%B8%A3%E0%B8%B1%E0%B8%AA%20%E0%B8%A2%E0%B8%B1%E0%B8%87%E0%B9%82%E0%B8%AD%E0%B8%A1" target="_blank" rel="noopener">ฟังเพลงของเรา · เจิดจรัส ยังโอม</a>
+  </div>
+  <button id="replay" type="button">ดูอีกครั้ง</button>
+</main>
+
+<script>
+(function () {
+  // ---------- ข้อความ แก้ตรงนี้ได้ ----------
+  var CFG = {
+    date: new Date(2026, 11, 25),
+    since: new Date(2023, 11, 25),
+    from: 'เนค', to: 'บัว',
+    letter: [
+      'สุขสันต์วันครบรอบ 3 ปีนะ บัว เวลาผ่านไปไวมากๆ เผลอแป๊บเดียวเราก็เดินทางด้วยกันมาถึงปีที่ 3 แล้ว',
+      'ตลอดเวลาที่ผ่านมา เราผ่านอะไรด้วยกันมาเยอะมาก ทั้งวันที่หัวเราะด้วยกันจนเหนื่อย และวันที่เจอเรื่องหนักๆ จนแทบไม่ไหว ขอบคุณที่เธอไม่เคยปล่อยมือ และคอยเป็นพื้นที่ปลอดภัยให้กันเสมอมา',
+      'การมีเธออยู่ข้างๆ ทำให้ทุกวันธรรมดากลายเป็นวันที่พิเศษขึ้นเยอะเลย ไม่ว่าปีต่อๆ ไปจะต้องเจอกับอะไร ขอแค่มีเธอเดินอยู่ข้างๆ แบบนี้ก็อุ่นใจที่สุดแล้ว',
+      'รักเธอมากๆ นะ อยู่ด้วยกันไปนานๆ เลย'
+    ],
+    timeline: [
+      { when: 'วันแรกที่เจอ', title: 'ที่โรงหนัง', ticket: true, text: 'เจอกันครั้งแรกตอนดูธี่หยด 1 แต่เราไม่ได้นั่งข้างกัน แอบเสียดายนิดหน่อย แต่ไม่เป็นไร เพราะหลังจากนั้นเราก็ได้คุยกัน' },
+      { when: '25 ธ.ค. 2023', title: 'เริ่มนับวันแรกของเรา', text: 'วันที่เราเริ่มเป็นเรา' },
+      { when: 'ปีแรกๆ', title: 'ช่วงที่เล่นกีฬากันบ่อย', text: 'เธอออกจากบ้านมาหาเกือบทุกอาทิตย์ ชอบช่วงนั้นมาก', img: 'img/p1.jpg', alt: 'เนคกับบัวตอนเล่นกีฬา', cap: 'ปีแรกๆ' },
+      { when: 'ปีกว่าๆ', title: 'ที่ร้านตัดผม', text: 'ตอนที่เธอมารอเราที่ร้านตัดผม น่ารักดี', img: 'img/p2.jpg', alt: 'เนคกับบัวถ่ายเซลฟี่ที่ร้านตัดผม', cap: 'รอเราที่ร้าน' },
+      { when: 'ล่าสุด', title: 'ไปกรุงเทพด้วยกัน', text: 'เธอแต่งตัวแซ่บมาก ทรงซ้อสุดๆ ถ่ายรูปกันไว้เต็มเลย', img: 'img/p3.jpg', alt: 'ภาพถ่ายตู้ถ่ายรูปของเนคกับบัว', cap: 'FOTOYA', strip: true }
+    ],
+    reasons: [
+      'เป็นคนพูดตรงๆ',
+      'ชอบเล่นกีฬา เล่นด้วยกันแล้วสนุก',
+      'ชอบชมเก่งแบบเว่อร์ๆ ฟังแล้วยิ้มทุกที',
+      'รักหมา รักสัตว์ ใจดีกับทุกตัว',
+      'น่ารักมาก เห็นแล้วนึกถึงแมวตัวฟูๆ',
+      'เห็นใจคนอื่น และมีเหตุผลมากๆ',
+      'ดวงตาสวยมาก',
+      'กวนๆ แต่สนุก อยู่ด้วยแล้วไม่เคยเบื่อ'
+    ],
+    quiz: [
+      { q: 'ชื่อเล่นเต็มๆ ของเนคคืออะไร', o: ['เนคเกอร์', 'เนคไท', 'เนคตาร์', 'เนกซัส'], a: 1 },
+      { q: 'เนคเกิดวันที่เท่าไหร่', o: ['3 กุมภาพันธ์', '12 ธันวาคม', '23 มกราคม', '9 มีนาคม'], a: 2 },
+      { q: 'ข้าวตามสั่งเมนูประจำของเนคคือ', o: ['ผัดซีอิ๊ว', 'คะน้าหมูกรอบ', 'ข้าวผัด', 'ข้าวกะเพรา'], a: 3 },
+      { q: 'ไปกินข้างนอก เนคชอบกินอะไรมากที่สุด', o: ['หมูกระทะ', 'ชาบู', 'ซูชิ', 'ส้มตำ'], a: 1 },
+      { q: 'เนคไม่ชอบอะไรที่สุด', o: ['ผักชี', 'ตื่นเช้า', 'งูกับแมงมุม', 'การบ้าน'], a: 2 },
+      { q: 'เราเจอกันครั้งแรกที่ไหน', o: ['โรงเรียน', 'โรงหนัง', 'สนามกีฬา', 'ห้างสรรพสินค้า'], a: 1 }
+    ],
+    coupons: [
+      { t: 'คูปองกินชาบูด้วยกัน 1 มื้อ', s: 'บัวเลือกร้านได้เลย' },
+      { t: 'คูปองกอดแน่นๆ 1 ครั้ง', s: 'ใช้ได้ทุกเมื่อ ไม่มีวันหมดอายุ' },
+      { t: 'คูปองดูหนังด้วยกัน 1 เรื่อง', s: 'คราวนี้ได้นั่งติดกันแน่นอน' }
+    ],
+    capsuleAt: new Date(2027, 11, 25),
+    capsule: [
+      'ถึงบัวในวันครบรอบ 4 ปี',
+      'ถ้าเธอได้อ่านข้อความนี้ แปลว่าเรายังอยู่ด้วยกันมาถึงวันนี้ ดีใจมากเลย',
+      'ตอนที่เขียน เรายังไม่รู้เลยว่าปีหน้าจะเจออะไรบ้าง แต่รู้อย่างเดียวว่ายังอยากเดินไปกับเธออยู่ ไม่ว่าจะอยู่ใกล้หรือไกลกัน',
+      'หวังว่าตอนนี้เราจะได้ไปที่ที่เธออยากไปแล้ว หวังว่าเธอยังกวนๆ แต่สนุกเหมือนเดิม และยังเป็นคนพูดตรงๆ ใจดี น่ารักเหมือนแมวตัวฟูๆ แบบที่เป็นมาตลอด',
+      'ขอบคุณที่อยู่ด้วยกันมาอีกหนึ่งปีนะ รักเธอเหมือนเดิม หรือมากกว่าเดิมอีก'
+    ],
+    promises: [
+      'จะเรียนจบไปด้วยกัน ต่อให้ต้องไปอยู่คนละที่ เราก็จะไม่หายไปไหน',
+      'ถ้ามีเรื่องไม่สบายใจ จะพูดกันตรงๆ ไม่เงียบใส่กัน',
+      'ในปีที่ 4 จะพาเธอไปเที่ยวที่เธออยากไปให้ได้สักที่'
+    ]
+  };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var TAU = Math.PI * 2;
+
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rng = mulberry(2512);
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function bez(p0, p1, p2, p3, u) {
+    var m = 1 - u, a = m * m * m, b = 3 * m * m * u, c = 3 * m * u * u, d = u * u * u;
+    return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1], a * p0[2] + b * p1[2] + c * p2[2] + d * p3[2]];
+  }
+
+  // ---------- geometry ----------
+  var TILT = 0.22, cT = Math.cos(TILT), sT = Math.sin(TILT);
+  var NR = 19, DOME = [0, 0.62, 0], RX = 0.95, RY = 0.78, RZ = 0.74, i, k;
+  var roses = [];
+  var dirD = norm([0, 0.4, 1]), dirE1 = [1, 0, 0], dirE2 = cross(dirD, dirE1);
+  var cap = 70 * Math.PI / 180;
+  for (i = 0; i < NR; i++) {
+    var ph = Math.acos(1 - (i + 0.5) / NR * (1 - Math.cos(cap)));
+    var th = i * 2.39996 + 0.6;
+    var lx = Math.sin(ph) * Math.cos(th), ly = Math.sin(ph) * Math.sin(th), lz = Math.cos(ph);
+    var dv = [dirE1[0] * lx + dirE2[0] * ly + dirD[0] * lz, dirE1[1] * lx + dirE2[1] * ly + dirD[1] * lz, dirE1[2] * lx + dirE2[2] * ly + dirD[2] * lz];
+    var rx = DOME[0] + RX * dv[0], ry = DOME[1] + RY * dv[1], rz = DOME[2] + RZ * dv[2];
+    var n = norm([(rx - DOME[0]) / (RX * RX), (ry - DOME[1]) / (RY * RY), (rz - DOME[2]) / (RZ * RZ)]);
+    var a = norm(cross([0, 1, 0], n)); if (Math.abs(n[1]) > 0.98) a = [1, 0, 0];
+    var b = cross(n, a);
+    roses.push({ c: [rx, ry, rz], n: n, a: a, b: b, r: 0.3 + 0.05 * rng(), bud: 3.2 + rng() * 1.3, os: 0, s: 0, e: 0, tint: 0.72 + rng() * 0.6,
+      lit: 0.8 + 0.3 * clamp(n[0] * -0.3 + n[1] * 0.8 + n[2] * 0.5, 0, 1) });
+  }
+  var order = roses.slice().sort(function (p, q) { return (q.c[1] + q.c[2] * 0.2) - (p.c[1] + p.c[2] * 0.2); });
+  order.forEach(function (R, rank) { R.os = 5.0 + rank * 0.39; });
+
+  // rose particles
+  var PER = 170, NP = NR * PER;
+  var RU = new Float32Array(NP), RC = new Float32Array(NP), RS = new Float32Array(NP), RW = new Float32Array(NP), RSH = new Float32Array(NP), RF = new Uint8Array(NP), RCH = new Uint16Array(NP);
+  var roseChars = 'LOVEYOULOVEU3SAI';
+  for (k = 0; k < NR; k++) {
+    roses[k].s = k * PER; roses[k].e = (k + 1) * PER;
+    for (i = 0; i < PER; i++) {
+      var q = k * PER + i, u = Math.sqrt((i + 0.5) / PER), t2 = i * 2.39996 + k;
+      RU[q] = u; RC[q] = Math.cos(t2); RS[q] = Math.sin(t2); RW[q] = Math.sin(5 * t2 + u * 3);
+      RSH[q] = 0.8 + rng() * 0.35; RF[q] = rng() < 0.24 ? 1 : 0;
+      RCH[q] = roseChars.charCodeAt((rng() * roseChars.length) | 0);
+    }
+  }
+
+  // static particles: stems, tie, paper, leaves
+  var stat = [];
+  function addS(x, y, z, ta, ch, r, g, b, fresh) { stat.push({ x: x, y: y, z: z, ta: ta, ch: ch.charCodeAt(0), r: r, g: g, b: b, f: fresh }); }
+  roses.forEach(function (R, ki) {
+    var foot = [(rng() - 0.5) * 0.26, -1.4, (rng() - 0.5) * 0.26];
+    var lift = [foot[0] * 0.5, -0.3, foot[2] * 0.5];
+    var neck = [R.c[0] - R.n[0] * 0.7, R.c[1] - R.n[1] * 0.7, R.c[2] - R.n[2] * 0.7];
+    var tip = [R.c[0] - R.n[0] * 0.15, R.c[1] - R.n[1] * 0.15, R.c[2] - R.n[2] * 0.15];
+    for (var j = 0; j < 40; j++) {
+      var u = (j + rng() * 0.8) / 40;
+      var p = bez(foot, lift, neck, tip, u), p2 = bez(foot, lift, neck, tip, Math.min(1, u + 0.03));
+      var dx = p2[0] - p[0], dy = p2[1] - p[1], ch;
+      if (Math.abs(dx) < 0.35 * Math.abs(dy)) ch = '|!lI|'.charAt((rng() * 5) | 0);
+      else ch = dx * dy > 0 ? '/' : '\\';
+      var sh = 0.75 + rng() * 0.4, cream = rng() < 0.14;
+      addS(p[0] + (rng() - 0.5) * 0.02, p[1], p[2] + (rng() - 0.5) * 0.02, 0.3 + u * 2.6 + rng() * 0.25, ch,
+        cream ? 205 : 58 * sh, cream ? 232 : 158 * sh, cream ? 190 : 78 * sh, true);
+    }
+  });
+  for (i = 0; i < 90; i++) { // golden tie
+    var aa = rng() * TAU, yy = -0.66 + rng() * 0.16;
+    addS(0.13 * Math.cos(aa), yy, 0.13 * Math.sin(aa) + 0.04, 3.6 + rng() * 0.6, '=#H%'.charAt((rng() * 4) | 0), 205 + rng() * 40, 160 + rng() * 40, 70 + rng() * 40, false);
+  }
+  for (i = 0; i < 1500; i++) { // pleated paper, back half only
+    var line = rng() < 0.7;
+    var phi = line ? Math.floor(rng() * 28) / 28 * TAU + (rng() - 0.5) * 0.03 : rng() * TAU;
+    var zz = Math.sin(phi); if (zz > 0.25) continue;
+    var h = rng(), sc = 1 + 0.05 * Math.sin(14 * phi);
+    var rad = (0.12 + 1.06 * Math.pow(h, 0.85)) * sc, cx0 = Math.cos(phi);
+    var ch2 = !line ? '.:\''.charAt((rng() * 3) | 0) : (cx0 < -0.15 ? '\\' : cx0 > 0.15 ? '/' : '|');
+    var g0 = (line ? 150 : 95) * (0.7 + 0.3 * h) * (0.85 + rng() * 0.3);
+    addS(rad * cx0, -0.2 + 0.9 * h, rad * zz * 0.8 - 0.05, 3.0 + h * 1.5, ch2, g0, g0 * 1.02, g0 * 1.08, false);
+  }
+  [-1, 1].forEach(function (sd) { // leaves
+    var B = [sd * 0.3, -0.02, 0.2], Tp = [sd * 1.22, 0.12, 0.3];
+    for (var j = 0; j < 150; j++) {
+      var s = rng(), w = (rng() * 2 - 1), wid = Math.pow(Math.sin(Math.PI * s), 0.8) * 0.15;
+      var px = B[0] + (Tp[0] - B[0]) * s, py = B[1] + (Tp[1] - B[1]) * s, pz = B[2] + (Tp[2] - B[2]) * s;
+      var vein = Math.abs(w) < 0.07;
+      px += 0.0; py += w * wid * 0.95 + 0.12 * Math.sin(Math.PI * s) - 0.1 * s; pz += w * wid * 0.3;
+      addS(px, py, pz, 3.3 + s * 1.0, vein ? (sd < 0 ? '\\' : '/') : '#%&@'.charAt((rng() * 4) | 0),
+        vein ? 150 : 40 + rng() * 40, vein ? 215 : 120 + rng() * 50, vein ? 150 : 60 + rng() * 40, false);
+    }
+  });
+
+  // stars
+  var stars = [];
+  for (i = 0; i < 90; i++) stars.push({ x: rng(), y: rng(), p: rng() * TAU, c: '.+*·'.charAt((rng() * 4) | 0) });
+
+  // ---------- canvas grid ----------
+  var W, H, cols, rows, cellW, cellH, S, ox, oy, zb, cc, cr, cg, cbl, dpr;
+  var CH = []; for (i = 0; i < 128; i++) CH[i] = String.fromCharCode(i);
+  function chr(c) { return c < 128 ? CH[c] : String.fromCharCode(c); }
+  function size() {
+    var r = cv.getBoundingClientRect(); if (!r.width) return;
+    W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cols = Math.max(40, Math.floor(W / 4.5)); cellW = W / cols; cellH = cellW * 1.7; rows = Math.floor(H / cellH);
+    S = W / 3.4; ox = W / 2; oy = H * 0.46;
+    var n = cols * rows; zb = new Float32Array(n); cc = new Uint16Array(n); cr = new Uint8Array(n); cg = new Uint8Array(n); cbl = new Uint8Array(n);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = '500 ' + (cellW * 1.62).toFixed(2) + 'px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  }
+  function cell(col, row, d, ch, r, g, b) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+    var i2 = row * cols + col;
+    if (d > zb[i2]) { zb[i2] = d; cc[i2] = ch; cr[i2] = r; cg[i2] = g; cbl[i2] = b; }
+  }
+  function put(x, y, z, ch, r, g, b) {
+    var sy = y * cT - z * sT, d = z * cT + y * sT;
+    cell(Math.floor((ox + x * S) / cellW), Math.floor((oy - sy * S) / cellH), d, ch, r > 255 ? 255 : r, g > 255 ? 255 : g, b > 255 ? 255 : b);
+  }
+
+  // ---------- falling petals ----------
+  var petals = [], lastT = 0;
+  var petalCh = '*`~(,)';
+  function spawnPetal(t) {
+    var R = roses[(rng() * NR) | 0], tries = 0;
+    while (R.c[2] < -0.15 && tries++ < 6) R = roses[(rng() * NR) | 0];
+    var ang = rng() * TAU, rr = R.r * (0.6 + rng() * 0.5);
+    petals.push({
+      x: R.c[0] + R.a[0] * rr * Math.cos(ang) + R.b[0] * rr * Math.sin(ang),
+      y: R.c[1] + R.a[1] * rr * Math.cos(ang) + R.b[1] * rr * Math.sin(ang),
+      z: R.c[2] + R.a[2] * rr * Math.cos(ang) + R.b[2] * rr * Math.sin(ang) + 0.1,
+      vy: 0.32 + rng() * 0.25, ph: rng() * TAU, vx: (rng() - 0.5) * 0.12, ch: petalCh.charCodeAt((rng() * petalCh.length) | 0), cl: rng()
+    });
+  }
+
+  function burst(px, py) {
+    tone(1318.5, 0.25, 'triangle', 0.045); tone(1760, 0.3, 'sine', 0.035, 0.07);
+    var wx = (px - ox) / S, wy = ((oy - py) / S) / cT;
+    for (var q = 0; q < 16; q++) petals.push({ x: wx + (rng() - 0.5) * 0.15, y: wy + (rng() - 0.5) * 0.1, z: 0.7, vy: 0.15 + rng() * 0.25, up: 0.5 + rng() * 0.9, ph: rng() * TAU, vx: (rng() - 0.5) * 0.7, ch: 42, cl: rng(), h: q % 2 === 0 });
+  }
+  cv.addEventListener('click', function (e) { var r = cv.getBoundingClientRect(); burst(e.clientX - r.left, e.clientY - r.top); });
+
+  // ---------- code text ----------
+  var CODE = [
+    "// roses.js  a bouquet of 19 roses, drawn with letters while this code is typed",
+    "const TAU = Math.PI * 2, GOLD = 2.39996;",
+    "const ANNIVERSARY = '2026-12-25';   // nek + bua, 3 years",
+    "const WAIST = [0, -0.2, 0], DOME = [0, 0.7, 0];",
+    "",
+    "function build(seed) {",
+    "  const rng = mulberry(seed);",
+    "  const roses = rosePlaces();",
+    "  const stems = growStems(roses);",
+    "  const paper = wrapPaper(WAIST, 1.15);",
+    "  return { roses, stems, paper };",
+    "}",
+    "",
+    "// --- stems: one bundle rises to the waist,",
+    "// then every stem fans out to its own rose",
+    "function growStems(roses) {",
+    "  return roses.map((rose, k) => {",
+    "    const foot = [rng() * 0.26 - 0.13, -1.4, rng() * 0.26];",
+    "    const lift = [foot[0] * 0.5, -0.3, foot[2] * 0.5];",
+    "    const tip = sub(rose.at, scale(rose.up, 0.15));",
+    "    return bezier(foot, lift, rose.neck, tip, 38);",
+    "  });",
+    "}",
+    "",
+    "// --- paper: pleated wrapping with a scalloped rim",
+    "function wrapPaper(waist, radius) {",
+    "  const out = [];",
+    "  for (let i = 0; i < 1500; i++) {",
+    "    const phi = (i % 28) / 28 * TAU;",
+    "    const rim = 1 + 0.05 * Math.sin(14 * phi);",
+    "    if (Math.sin(phi) > 0.25) continue;  // back half only",
+    "    out.push(point(phi, rim * radius));",
+    "  }",
+    "  return out;",
+    "}",
+    "",
+    "// a rose: petals wound round the stem. open = 0 is a bud,",
+    "// open = 1 is a full bloom",
+    "function petal(turn, along, open, angle) {",
+    "  const spread = 1.4 + 4.2 * open;",
+    "  const width = 1 - 0.5 * along;",
+    "  const cup = 1.95 * along + 2 * Math.sin(turn);",
+    "  const r = width * (along + open * 0.7) * cup;",
+    "  return [r * Math.cos(angle), cup, r * Math.sin(angle)];",
+    "}",
+    "",
+    "// the colour of a point on a rose: deep at the base,",
+    "// its own colour in the middle, a pale pink at the rim",
+    "function roseTone(deep, mid, rim, along) {",
+    "  const a = Math.min(1, along * 2.5);",
+    "  const b = Math.max(0, along * 1.6 - 0.6);",
+    "  return mix(mix(deep, mid, a), rim, b);",
+    "}",
+    "",
+    "// --- bloom: the buds swell into roses one after another,",
+    "// from the top down",
+    "const order = roses.map((r, i) => i).sort((i, j) => y(j) - y(i));",
+    "order.forEach((k, rank) => roses[k].open(5 + rank * 0.39));",
+    "",
+    "// --- message: typed under the bouquet when the last roses open",
+    "say('F O R   B U A');",
+    "say('<3');",
+    "",
+    "// --- petals: when everything is open, a few let go",
+    "function fall(rose, t) {",
+    "  const p = rim(rose, Math.random() * TAU);",
+    "  petals.push({ ...p, drift: Math.sin(t * 1.5) * 0.15 });",
+    "}",
+    "",
+    "// 3 years. still growing.",
+    "run(build(2512));"
+  ].join('\n');
+  var CPS = 115;
+  var KW = /^(const|let|for|function|return|class|new|if|of|while|this|continue|else)$/;
+  var TOK = /(\/\/.*$)|('[^']*'?)|(\b\d+\.?\d*\b)|(\b[A-Za-z_$][\w$]*\b)(?=\s*\()|(\b[A-Za-z_$][\w$]*\b)/g;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function hl(line) {
+    var out = '', last = 0, m; TOK.lastIndex = 0;
+    while ((m = TOK.exec(line))) {
+      var s = m[0]; out += esc(line.slice(last, m.index));
+      if (m[1]) out += '<i class="c">' + esc(s) + '</i>';
+      else if (m[2]) out += '<i class="s">' + esc(s) + '</i>';
+      else if (m[3]) out += '<i class="n">' + esc(s) + '</i>';
+      else if (KW.test(s)) out += '<i class="k">' + esc(s) + '</i>';
+      else if (m[4]) out += '<i class="f">' + esc(s) + '</i>';
+      else out += esc(s);
+      last = m.index + s.length;
+    }
+    return out + esc(line.slice(last));
+  }
+  var codeEl = $('#code'), lastTyped = -1;
+  function renderCode(t) {
+    var typed = Math.min(CODE.length, Math.floor(t * CPS));
+    if (typed === lastTyped && typed < CODE.length) { /* caret blinks by css */ }
+    lastTyped = typed;
+    var lines = CODE.slice(0, typed).split('\n'), cur = lines.length - 1;
+    var start = Math.max(0, cur - 5), html = '';
+    for (var r = 0; r < 15; r++) {
+      var li = start + r, txt = lines[li], isCur = li === cur;
+      html += '<div class="ln' + (isCur ? ' cur' : '') + '"><em>' + (li + 1) + '</em><span>' + (txt === undefined ? '' : hl(txt)) + (isCur ? '<b class="caret"></b>' : '') + '</span></div>';
+    }
+    codeEl.innerHTML = html;
+  }
+
+  // ---------- gift: header count, lock, letter, timeline, promises ----------
+  (function () {
+    var now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((CFG.date - d0) / 864e5), el = $('#count');
+    el.textContent = days > 0 ? 'อีก ' + days + ' วัน' : days === 0 ? 'วันนี้ครบ 3 ปีแล้ว' : 'ครบ 3 ปีแล้ว';
+  })();
+  $('#letter').innerHTML = '<p class="to">ถึง ' + esc(CFG.to) + '</p>' + CFG.letter.map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') + '<p class="from">จาก ' + esc(CFG.from) + '</p>';
+  $('#env').addEventListener('click', function () { this.hidden = true; $('#letter').hidden = false; var r = cv.getBoundingClientRect(); burst(r.width / 2, r.height * 0.35); });
+  $('#tl').innerHTML = CFG.timeline.map(function (e) {
+    var fig = e.img ? '<figure class="pol' + (e.strip ? ' strip' : '') + '"><img src="' + e.img + '" alt="' + esc(e.alt) + '" loading="lazy"><figcaption>' + esc(e.cap) + '</figcaption></figure>' : '';
+    var tk = e.ticket ? '<div class="tk"><div class="tk-main"><span class="tk-k">CINEMA TICKET</span><b>ธี่หยด 1</b><span>ที่นั่ง: ไม่ได้นั่งข้างกัน</span></div><div class="tk-stub"><span>ADMIT</span><b>2</b></div></div>' : '';
+    return '<li><p class="when">' + esc(e.when) + '</p><h3>' + esc(e.title) + '</h3><p>' + esc(e.text) + '</p>' + tk + fig + '</li>';
+  }).join('');
+  $('#prom').innerHTML = CFG.promises.map(function (p, i) { return '<button type="button" data-t="' + esc(p) + '"><span class="n">คำสัญญาข้อ ' + (i + 1) + ' · แตะเพื่อเปิด</span><span class="tx"></span></button>'; }).join('');
+  $('#prom').addEventListener('click', function (e) {
+    var bt = e.target.closest('button'); if (!bt || bt.classList.contains('on')) return;
+    bt.classList.add('on'); bt.querySelector('.n').textContent = 'คำสัญญาข้อ ' + (Array.prototype.indexOf.call(bt.parentNode.children, bt) + 1);
+    bt.querySelector('.tx').textContent = bt.getAttribute('data-t');
+    var r = bt.getBoundingClientRect(), c = cv.getBoundingClientRect(); burst(c.width / 2 + (Math.random() - 0.5) * 80, c.height * 0.4);
+  });
+
+  // ---------- sound ----------
+  var AC = null, soundOn = false, sndBtn = $('#snd');
+  var SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  function tone(f, dur, type, vol, delay) {
+    if (!soundOn || !AC) return;
+    var t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function boomSound() {
+    if (!soundOn || !AC) return;
+    var len = Math.floor(AC.sampleRate * 0.35), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var q = 0; q < len; q++) d[q] = (Math.random() * 2 - 1) * Math.pow(1 - q / len, 3);
+    var src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = 0.18; src.connect(g); g.connect(AC.destination); src.start();
+    tone(1568, 0.5, 'triangle', 0.035, 0.05);
+  }
+  function bloomSound(k) { tone(SCALE[k % 6] * (k > 11 ? 2 : 1), 0.9, 'sine', 0.055); }
+  sndBtn.addEventListener('click', function () {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    if (!AC) { sndBtn.textContent = '♪ ไม่รองรับเสียง'; return; }
+    if (AC.state === 'suspended') AC.resume();
+    soundOn = !soundOn; sndBtn.classList.toggle('on', soundOn); sndBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    sndBtn.textContent = '♪ เสียง: ' + (soundOn ? 'เปิด' : 'ปิด');
+    if (soundOn) { tone(783.99, 0.3, 'sine', 0.06); tone(1046.5, 0.5, 'sine', 0.05, 0.12); }
+  });
+
+  // ---------- fireworks (letters) ----------
+  var shells = [], sparks = [], fwT = -1;
+  var FWCH = 'HAPPY3YEARSBUA', FWCOL = [[255, 214, 102], [255, 111, 145], [255, 255, 255], [120, 220, 255], [170, 255, 170]];
+  function launchFW() {
+    shells.length = 0; sparks.length = 0; fwT = 0;
+    for (var q = 0; q < 8; q++) shells.push({ x: cols * (0.18 + 0.64 * Math.random()), y: rows - 6, ty: rows * (0.14 + 0.3 * Math.random()), wait: q * 0.6, col: FWCOL[q % FWCOL.length] });
+  }
+  function stepFW(dt) {
+    var j;
+    if (fwT >= 0) { fwT += dt; if (fwT > 8) fwT = -1; }
+    for (j = shells.length - 1; j >= 0; j--) {
+      var sh = shells[j]; if (sh.wait > 0) { sh.wait -= dt; continue; }
+      sh.y -= rows * 0.9 * dt;
+      if (sh.y <= sh.ty) {
+        for (var q = 0; q < 46; q++) { var an = Math.random() * TAU, sp = cols * (0.1 + 0.28 * Math.random()); sparks.push({ x: sh.x, y: sh.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * 0.8, life: 1.1 + Math.random() * 0.8, max: 1.9, ch: FWCH.charCodeAt((Math.random() * FWCH.length) | 0), col: sh.col }); }
+        boomSound(); shells.splice(j, 1);
+      }
+    }
+    for (j = sparks.length - 1; j >= 0; j--) {
+      var p = sparks[j]; p.life -= dt; if (p.life <= 0) { sparks.splice(j, 1); continue; }
+      p.vy += rows * 0.55 * dt; p.vx *= 1 - 0.7 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+  function drawFW() {
+    var j;
+    for (j = 0; j < shells.length; j++) { var sh = shells[j]; if (sh.wait > 0) continue; cell(Math.round(sh.x), Math.round(sh.y), 3e6, 124, 255, 232, 170); cell(Math.round(sh.x), Math.round(sh.y) + 1, 3e6, 46, 200, 170, 110); }
+    for (j = 0; j < sparks.length; j++) { var p = sparks[j], f = Math.min(1, p.life / 0.9); cell(Math.round(p.x), Math.round(p.y), 3e6, p.ch, p.col[0] * f, p.col[1] * f, p.col[2] * f); }
+    if (fwT >= 0.5 && fwT < 7) {
+      var B = 'H A P P Y   3   Y E A R S', bc = Math.floor((cols - B.length) / 2), shown = Math.floor((fwT - 0.5) / 0.07);
+      for (j = 0; j < B.length && j < shown; j++) if (B.charAt(j) !== ' ') cell(bc + j, 2, 4e6, B.charCodeAt(j), 255, 222, 120);
+    }
+  }
+  $('#fw').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(launchFW, 350); });
+
+  // ---------- reasons ----------
+  var rOrder = [], rDone = 0, rBtn = $('#rbtn'), rTxt = $('#rtxt'), rCnt = $('#rcnt');
+  function shuffle(a) { a = a.slice(); for (var q = a.length - 1; q > 0; q--) { var w = Math.floor(Math.random() * (q + 1)), t = a[q]; a[q] = a[w]; a[w] = t; } return a; }
+  function rReset() { rOrder = shuffle(CFG.reasons); rDone = 0; rCnt.textContent = 'เปิดแล้ว 0/' + CFG.reasons.length; }
+  rReset();
+  rBtn.addEventListener('click', function () {
+    if (rDone >= rOrder.length) { rReset(); rTxt.textContent = 'กดปุ่มเพื่อเปิดเหตุผลแรก'; rTxt.classList.remove('pop'); rBtn.textContent = 'สุ่มเหตุผลที่รักเธอ'; return; }
+    rTxt.classList.remove('pop'); void rTxt.offsetWidth;
+    rTxt.textContent = rOrder[rDone++]; rTxt.classList.add('pop');
+    rCnt.textContent = 'เปิดแล้ว ' + rDone + '/' + rOrder.length;
+    tone(SCALE[rDone % 6], 0.35, 'triangle', 0.05);
+    if (rDone >= rOrder.length) { rCnt.textContent = 'เปิดครบแล้ว ยังมีอีกเยอะมาก แต่ตรงนี้ใส่ไม่พอ'; rBtn.textContent = 'อ่านอีกรอบ'; }
+  });
+
+  // ---------- quiz ----------
+  var qi = 0, qs = 0, qAns = false, qbox = $('#quiz');
+  function renderQ() {
+    var n = CFG.quiz.length;
+    if (qi >= n) {
+      var msg = qs === n ? 'เต็ม! บัวรู้จักเนคทะลุปรุโปร่งเลย' : qs >= n - 2 ? 'เกือบเต็มแล้ว รู้จักเนคดีมาก' : 'ยังไม่ผ่านนะ เดี๋ยวเนคเล่าให้ฟังใหม่';
+      qbox.innerHTML = '<p class="qr">' + qs + ' / ' + n + '</p><p class="qm">' + msg + '</p><button type="button" data-act="again">เล่นอีกรอบ</button>'; return;
+    }
+    var Q = CFG.quiz[qi]; qAns = false;
+    qbox.innerHTML = '<p class="qn">ข้อ ' + (qi + 1) + ' / ' + n + '</p><p class="qq">' + esc(Q.q) + '</p><div class="qo">' +
+      Q.o.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="qf" id="qf"></p><button type="button" data-act="next" hidden>' + (qi + 1 >= n ? 'ดูผล' : 'ข้อต่อไป') + '</button>';
+  }
+  qbox.addEventListener('click', function (e) {
+    var bt = e.target.closest('button'); if (!bt) return;
+    var act = bt.getAttribute('data-act');
+    if (act === 'again') { qi = 0; qs = 0; renderQ(); return; }
+    if (act === 'next') { qi++; renderQ(); return; }
+    if (qAns || bt.getAttribute('data-i') === null) return;
+    qAns = true; var Q = CFG.quiz[qi], pick = +bt.getAttribute('data-i'), btns = qbox.querySelectorAll('.qo button');
+    btns[Q.a].classList.add('good');
+    if (pick === Q.a) { qs++; $('#qf').textContent = 'ถูกต้อง!'; tone(880, 0.25, 'triangle', 0.05); tone(1174.7, 0.35, 'triangle', 0.05, 0.1); }
+    else { bt.classList.add('bad'); $('#qf').textContent = 'ไม่ใช่นะ คำตอบคือ ' + Q.o[Q.a]; tone(220, 0.3, 'sine', 0.05); }
+    qbox.querySelector('[data-act="next"]').hidden = false;
+  });
+  renderQ();
+
+  // ---------- scratch cards ----------
+  var scInit = false;
+  function initScratch() {
+    if (scInit) return; scInit = true;
+    var box = $('#scr');
+    box.innerHTML = CFG.coupons.map(function (c) { return '<div class="sc"><div class="in"><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></div><canvas aria-label="ขูดเพื่อเปิดคูปอง"></canvas></div>'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('canvas'), function (c) {
+      var w = c.clientWidth, h = c.clientHeight; if (!w) { scInit = false; return; }
+      c.width = w; c.height = h; var x = c.getContext('2d');
+      var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#8f98a8'); g.addColorStop(0.5, '#c9d0dc'); g.addColorStop(1, '#8a93a3');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(40,50,70,.55)'; x.font = '500 14px "Prompt", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ขูดตรงนี้', w / 2, h / 2);
+      x.globalCompositeOperation = 'destination-out';
+      var down = false, lx = 0, ly = 0;
+      function pos(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+      function dot(p) { x.beginPath(); x.lineWidth = 30; x.lineCap = 'round'; x.moveTo(lx, ly); x.lineTo(p[0], p[1]); x.stroke(); x.beginPath(); x.arc(p[0], p[1], 15, 0, TAU); x.fill(); lx = p[0]; ly = p[1]; }
+      c.addEventListener('pointerdown', function (e) { down = true; var p = pos(e); lx = p[0]; ly = p[1]; try { c.setPointerCapture(e.pointerId); } catch (er) {} dot(p); });
+      c.addEventListener('pointermove', function (e) { if (down) dot(pos(e)); });
+      function end() {
+        if (!down) return; down = false;
+        var d = x.getImageData(0, 0, w, h).data, clear = 0, tot = 0;
+        for (var q = 3; q < d.length; q += 64) { tot++; if (d[q] < 40) clear++; }
+        if (clear / tot > 0.45) { c.classList.add('gone'); tone(988, 0.3, 'triangle', 0.05); tone(1318.5, 0.45, 'triangle', 0.05, 0.1); }
+      }
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    });
+  }
+
+  // ---------- time capsule ----------
+  function renderCapsule(now) {
+    var el = $('#cap'), left = CFG.capsuleAt.getTime() - now, open = left <= 0 || location.hash === '#capsule';
+    var sig = open ? 'o' : 'l' + Math.ceil(left / 864e5);
+    if (el.getAttribute('data-sig') === sig) return; el.setAttribute('data-sig', sig);
+    if (!open) { el.className = 'cap locked'; el.innerHTML = 'กล่องนี้ล็อกอยู่<b>อีก ' + Math.ceil(left / 864e5) + ' วัน</b>เปิดได้วันที่ 25 ธ.ค. 2027 ครบรอบ 4 ปี'; return; }
+    el.className = 'cap';
+    el.innerHTML = CFG.capsule.map(function (m, i) { return '<p' + (i === 0 ? ' class="to"' : '') + '>' + esc(m) + '</p>'; }).join('') + '<p class="from">จาก ' + esc(CFG.from) + ' ปี 2026</p>';
+  }
+
+  // ---------- reply to Nek (db) ----------
+  var rdb = null, rText = $('#rtext'), rSend = $('#rsend'), rCopy = $('#rcopy'), rStat = $('#rstat'), rList = $('#rlist'), canWrite = true;
+  function fmtTime(ms) { var d = new Date(ms); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function showCopyMode(msg) { rCopy.hidden = false; rStat.textContent = msg; }
+  rCopy.addEventListener('click', function () {
+    var v = rText.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { rStat.textContent = 'คัดลอกแล้ว ส่งให้เนคในแชทได้เลย'; }, function () { rText.select(); rStat.textContent = 'เลือกข้อความไว้แล้ว กดคัดลอกเองได้เลย'; });
+    else { rText.select(); rStat.textContent = 'เลือกข้อความไว้แล้ว กดคัดลอกเองได้เลย'; }
+  });
+  rSend.addEventListener('click', function () {
+    var v = rText.value.trim(); if (!v) { rStat.textContent = 'พิมพ์ข้อความก่อนนะ'; return; }
+    if (!rdb || !canWrite) { showCopyMode('ตอนนี้บันทึกในหน้านี้ไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); return; }
+    rSend.disabled = true;
+    rdb.collection('replies').add({ text: v.slice(0, 600), at: Date.now() }).then(function () { rText.value = ''; rStat.textContent = 'ส่งให้เนคแล้ว'; rSend.disabled = false; },
+      function () { canWrite = false; rSend.disabled = false; showCopyMode('บันทึกในหน้านี้ไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); });
+  });
+  if (window.claude && window.claude.use) {
+    window.claude.use('db').then(function (db) {
+      rdb = db;
+      if (!db) { showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); return; }
+      db.collection('replies').orderBy('at', 'desc').limit(30).onSnapshot(function (snap) {
+        rList.innerHTML = '';
+        snap.docs.forEach(function (d) {
+          var v = d.data() || {}, li = document.createElement('li'), tm = document.createElement('time'), tx = document.createElement('span');
+          tm.textContent = typeof v.at === 'number' ? fmtTime(v.at) : ''; tx.textContent = String(v.text || '');
+          li.appendChild(tm); li.appendChild(tx); rList.appendChild(li);
+        });
+      }, function () {});
+    }, function () { showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ'); });
+  } else showCopyMode('หน้านี้ยังบันทึกข้อความไม่ได้ กดคัดลอกแล้วส่งให้เนคในแชทแทนนะ');
+
+  var lockEl = $('#lock'), secretEl = $('#secret'), isOpen = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function clock() {
+    var now = Date.now(), left = CFG.date.getTime() - now, open = left <= 0 || location.hash === '#open';
+    if (open !== isOpen) { var first = isOpen === false && open; isOpen = open; lockEl.hidden = open; secretEl.hidden = !open; if (first) { window.scrollTo(0, 0); launchFW(); }
+      if (open) setTimeout(initScratch, 50); }
+    renderCapsule(now);
+    if (!open) {
+      var sec = Math.floor(left / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60;
+      $('#cd').innerHTML = [[d, 'วัน'], [h, 'ชั่วโมง'], [m, 'นาที'], [s2, 'วินาที']].map(function (x) { return '<div><b>' + pad(x[0]) + '</b><span>' + x[1] + '</span></div>'; }).join('');
+    } else {
+      var diff = Math.max(0, Math.floor((now - CFG.since.getTime()) / 1000));
+      $('#live').textContent = Math.floor(diff / 86400).toLocaleString('en-US') + ' วัน ' + pad(Math.floor(diff % 86400 / 3600)) + ':' + pad(Math.floor(diff % 3600 / 60)) + ':' + pad(diff % 60);
+    }
+  }
+  setInterval(clock, 1000); clock(); window.addEventListener('hashchange', clock);
+
+  // ---------- frame ----------
+  var TEXT = 'F O R   B U A', HEART = '<3';
+  function frame(t, dt) {
+    var n = cols * rows, i2, j;
+    zb.fill(-1e9); cc.fill(0);
+
+    for (j = 0; j < stat.length; j++) {
+      var p = stat[j]; if (t < p.ta) continue;
+      var r = p.r, g = p.g, b = p.b;
+      if (p.f) { var w = Math.max(0, 1 - (t - p.ta) / 1.6) * 0.9; r += (240 - r) * w; g += (245 - g) * w; b += (240 - b) * w; }
+      put(p.x, p.y, p.z, p.ch, r, g, b);
+    }
+
+    var open = 0;
+    for (k = 0; k < NR; k++) {
+      var R = roses[k]; if (t < R.os) R.snd = false; else if (!R.snd && t - R.os < 0.6) { R.snd = true; bloomSound(k); }
+      if (t < R.bud) continue;
+      var gr = Math.min(1, (t - R.bud) / 0.9); gr = gr * gr * (3 - 2 * gr);
+      var o = clamp((t - R.os) / 1.5, 0, 1), e = o * o * (3 - 2 * o); if (o > 0.7) open++;
+      var sc = R.r * (0.25 + 0.75 * gr), m = clamp(e * 1.6 - 0.1, 0, 1), lit = R.lit;
+      var cx = R.c[0], cy = R.c[1], cz = R.c[2], a = R.a, nn = R.n, bb = R.b;
+      for (j = R.s; j < R.e; j++) {
+        var u = RU[j], c = RC[j], s = RS[j], sh = RSH[j] * lit;
+        var phi = u * 1.45;
+        var rb = 0.62 * sc * Math.sin(phi), yb = 0.9 * sc * Math.cos(phi);
+        var ro = sc * u * (1 + 0.07 * RW[j]), yo = sc * (0.22 * (1 - u * u) + 0.07 * RW[j]);
+        var rho = rb + (ro - rb) * e, yy = yb + (yo - yb) * e;
+        var wx = cx + a[0] * rho * c + nn[0] * yy + bb[0] * rho * s;
+        var wy = cy + a[1] * rho * c + nn[1] * yy + bb[1] * rho * s;
+        var wz = cz + a[2] * rho * c + nn[2] * yy + bb[2] * rho * s;
+        var br, bg, bbl;
+        if (RF[j]) { br = 175; bg = 35; bbl = 55; } else { br = 55 + 30 * sh; bg = 135 + 30 * sh; bbl = 70; }
+        var orr, og, ob, band = 0.92 + 0.1 * RW[j];
+        if (u < 0.4) { var f1 = u / 0.4; orr = 92 + 73 * f1; og = 14 + 16 * f1; ob = 30 + 22 * f1; }
+        else { var f2 = (u - 0.4) / 0.6; orr = 165 + 67 * f2; og = 30 + 70 * f2; ob = 52 + 66 * f2; }
+        var ring = 0.8 + 0.36 * Math.sin(u * 16 + RW[j] * 0.8), edge = u > 0.88 ? 0.38 : (u > 0.72 ? 1.3 : 1.1);
+        orr *= sh * band * ring * edge * R.tint; og *= sh * band * ring * edge; ob *= sh * band * ring * edge * (2 - R.tint);
+        put(wx, wy, wz, RCH[j], br + (orr - br) * m, bg + (og - bg) * m, bbl + (ob - bbl) * m);
+      }
+    }
+
+    // petals
+    var target = t < 15 ? 0 : Math.min(18, Math.floor((t - 15) * 3));
+    while (petals.length < target) spawnPetal(t);
+    for (j = petals.length - 1; j >= 0; j--) {
+      var P = petals[j];
+      if (dt > 0) { if (P.up) { P.y += P.up * dt; P.up *= Math.max(0, 1 - 2.2 * dt); } P.y -= P.vy * dt; P.x += (Math.sin(t * 1.6 + P.ph) * 0.18 + P.vx) * dt; P.z += Math.cos(t * 1.3 + P.ph) * 0.06 * dt; }
+      if (P.y < -1.7) { petals.splice(j, 1); continue; }
+      var ch = P.h ? 0x2665 : petalCh.charCodeAt(((t * 2 + P.ph) | 0) % petalCh.length);
+      put(P.x, P.y, P.z + 0.15, ch, 215 + 30 * P.cl, 70 + 60 * P.cl, 95 + 40 * P.cl);
+    }
+
+    var letters = 0; for (i2 = 0; i2 < n; i2++) if (cc[i2]) letters++;
+
+    if (dt > 0) stepFW(dt); drawFW();
+
+    // message under the bouquet
+    var total = TEXT.length + 2 + HEART.length, c0 = Math.floor((cols - total) / 2), rowT = rows - 5, rowD = rows - 2;
+    var shown = Math.floor((t - 12.8) / 0.22);
+    for (j = 0; j < TEXT.length && j < shown; j++) if (TEXT.charAt(j) !== ' ') cell(c0 + j, rowT, 1e6, TEXT.charCodeAt(j), 240, 240, 246);
+    if (t >= 15) {
+      var pul = 0.5 + 0.5 * Math.sin(t * 4);
+      for (j = 0; j < HEART.length; j++) cell(c0 + TEXT.length + 2 + j, rowT, 1e6, HEART.charCodeAt(j), 238, 70 + 40 * pul, 92);
+    }
+    if (t >= 16.2) {
+      var fa = clamp((t - 16.2) / 1.5, 0, 1), D = '3 Y E A R S  ·  2 5 . 1 2 . 2 0 2 6', dc = Math.floor((cols - D.length) / 2);
+      for (j = 0; j < D.length; j++) if (D.charAt(j) !== ' ') cell(dc + j, rowD, 1e6, D.charCodeAt(j), 5 + 200 * fa, 7 + 170 * fa, 12 + 110 * fa);
+    }
+
+    // stars (fill only empty cells)
+    for (j = 0; j < stars.length; j++) {
+      var st = stars[j], tw = 0.5 + 0.5 * Math.sin(t * 1.4 + st.p), v = 40 + 70 * tw;
+      cell(Math.floor(st.x * cols), Math.floor(st.y * rows), -1e6, st.c.charCodeAt(0), v * 0.8, v * 0.9, v * 1.2);
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    for (i2 = 0; i2 < n; i2++) {
+      var cch = cc[i2]; if (!cch) continue;
+      ctx.fillStyle = 'rgb(' + cr[i2] + ',' + cg[i2] + ',' + cbl[i2] + ')';
+      ctx.fillText(chr(cch), ((i2 % cols) + 0.5) * cellW, (Math.floor(i2 / cols) + 0.56) * cellH);
+    }
+
+    // hud
+    $('#timer').textContent = 't ' + (t < 10 ? '0' : '') + t.toFixed(2) + 's';
+    var pct = Math.min(1, t / 5.17) * 100, st2 = $('#stats'), ltr = letters.toLocaleString('en-US');
+    st2.innerHTML = '<b>3 years together</b><br>' + (t < 5.2 ? 'growing ' + pct.toFixed(1) + '%' : 'roses open ' + open + '/' + NR + ' &nbsp; petals falling ' + petals.length) + '<br>letters ' + ltr + (t >= 17 ? '<br><span class="hint">แตะที่ช่อดอกไม้ได้นะ</span>' : '');
+    renderCode(t);
+  }
+
+  // ---------- clock ----------
+  var T = 0, last = 0, acc = 0, started = false;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!last) last = now;
+    var d = Math.min(0.1, (now - last) / 1000); last = now; acc += d;
+    if (acc < 1 / 30) return;
+    var dt = acc; acc = 0;
+    if (!reduce || T < 20) T += dt;
+    frame(T, dt);
+  }
+  function restart() { T = 0; petals.length = 0; shells.length = 0; sparks.length = 0; fwT = -1; acc = 0; }
+  $('#replay').addEventListener('click', restart);
+  window.__seek = function (t) { petals.length = 0; T = t; var s = 0; while (s < t) { var d = Math.min(0.2, t - s); s += d; if (s > 15) { frame(s, d); } } frame(t, 0); };
+
+  function start() {
+    if (started) return; started = true;
+    size();
+    if (window.ResizeObserver) new ResizeObserver(function () { size(); }).observe(cv); else window.addEventListener('resize', size);
+    if (reduce) { T = 20; }
+    requestAnimationFrame(tick);
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.race([document.fonts.load('500 10px "JetBrains Mono"'), new Promise(function (r) { setTimeout(r, 1200); })]).then(start, start);
+  } else start();
+})();
+</script>
+
+</body></html>
